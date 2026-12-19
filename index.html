@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SPMB Al Qalam &bull; Yayasan Islam Al Qalam Amanah Ummat</title>
+  <link rel="icon" type="image/png" href="./logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 min-h-screen antialiased pb-10">
+
+  <header
+    class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white px-4 pt-5 pb-12 rounded-b-3xl shadow-lg">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="./logo.png" alt="Logo Yayasan Islam Al Qalam"
+          class="w-12 h-12 object-contain shrink-0 drop-shadow-[0_3px_8px_rgba(0,0,0,0.45)]">
+        <div class="min-w-0">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Penerimaan Siswa Baru</div>
+          <h1 class="text-base font-extrabold leading-tight">SPMB Al Qalam</h1>
+          <div id="hdrYayasan" class="text-[11px] text-emerald-100/90 leading-snug">
+            <div>Yayasan Islam Al Qalam</div>
+            <div>Amanah Ummat</div>
+          </div>
+        </div>
+      </div>
+      <a id="hdrWaBtn" href="#" target="_blank"
+        class="hidden px-3 py-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-600/50 text-[11px] font-bold items-center gap-1.5 shrink-0">
+        <i data-lucide="message-circle" class="w-4 h-4 text-amber-300"></i>
+        <span>Panitia</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-3 -mt-7 space-y-3">
+    <div
+      class="bg-white rounded-2xl p-1.5 shadow-md border border-slate-200 grid grid-cols-3 gap-1 text-[11px] font-extrabold">
+      <button type="button" id="tabBtnDaftar" onclick="switchParentTab('DAFTAR')"
+        class="py-2.5 px-2 rounded-xl bg-emerald-800 text-white shadow flex items-center justify-center gap-1 transition">
+        <i data-lucide="file-plus-2" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>Daftar Baru</span>
+      </button>
+      <button type="button" id="tabBtnBiaya" onclick="switchParentTab('BIAYA')"
+        class="py-2.5 px-2 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition">
+        <i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>Info Biaya</span>
+      </button>
+      <button type="button" id="tabBtnStatus" onclick="switchParentTab('STATUS')"
+        class="py-2.5 px-2 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition">
+        <i data-lucide="calendar-search" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>Cek Status</span>
+      </button>
+    </div>
+
+    <div id="publicLoadIndicator" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-[11px] font-bold text-emerald-800 flex items-center justify-center gap-2">
+      <span class="w-3 h-3 rounded-full border-2 border-emerald-300 border-t-emerald-700 animate-spin"></span>
+      <span>Memuat kuota &amp; rincian biaya terbaru...</span>
+    </div>
+
+    <div id="apiConfigCard" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 text-xs space-y-2">
+      <div class="font-extrabold text-amber-950">Koneksi Server GAS SPMB Diperlukan</div>
+      <p class="text-[11px] text-amber-900">Tempel URL Web App GAS modul SPMB (`/exec`) di bawah atau isi pada
+        `DEFAULT_SPMB_API_URL` sebelum deploy Cloudflare:</p>
+      <div class="flex gap-2">
+        <input id="manualGasUrlInput" type="url"
+          placeholder="https://script.google.com/macros/s/AKfycbybIeWSSK7qJr5f11THgXXHj9eMI-QriRID0h90WPZtTk3SmbJeZeROkDTTrhhwFNHv/exec"
+          class="flex-1 border border-amber-300 rounded-xl px-2.5 py-1.5 bg-white text-[11px]">
+        <button type="button" onclick="saveManualApiUrl()"
+          class="px-3 py-1.5 rounded-xl bg-amber-600 text-white font-bold">Hubungkan</button>
+      </div>
+    </div>
+
+    <section id="paneDaftar" class="space-y-3">
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200">
+        <div class="grid grid-cols-3 gap-2 text-center text-[10px] font-bold">
+          <div id="stepInd1" class="p-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900">1. Calon
+            Siswa</div>
+          <div id="stepInd2" class="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500">2. Orang Tua
+          </div>
+          <div id="stepInd3" class="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500">3. Formulir</div>
+        </div>
+      </div>
+
+      <form id="spmbRegForm" onsubmit="submitPublicRegistration(event)"
+        class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-4 text-xs">
+        <div id="regStep1" class="space-y-3">
+          <div class="font-extrabold text-sm text-emerald-950 border-b border-slate-100 pb-2">Langkah 1 &bull; Pilihan
+            Unit &amp; Biodata Calon Siswa</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-bold text-slate-700 mb-1">Tahun Ajaran *</label><input id="regTa" type="text"
+                readonly
+                class="w-full border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 font-extrabold text-slate-700">
+            </div>
+            <div><label class="block font-bold text-slate-700 mb-1">Unit Sekolah Tujuan *</label><select id="regUnit"
+                required onchange="onParentUnitChange()"
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white font-bold"></select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-bold text-slate-700 mb-1">Gelombang *</label><select id="regGelombang"
+                required onchange="updateSelectedPeriodInfo()"
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white font-bold"></select></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Kelas Tujuan</label><input id="regTingkat"
+                type="text" placeholder="Kelas 1 / Kelas 7 / TK A"
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-semibold"></div>
+          </div>
+          <div id="regPeriodInfoBox"
+            class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 font-semibold">
+          </div>
+          <div id="step1CostEstimatorWrap" class="hidden rounded-2xl border border-teal-200 bg-teal-50/60 overflow-hidden">
+            <button type="button" onclick="toggleStep1CostEstimator()"
+              class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-[11px] font-extrabold text-teal-950 hover:bg-teal-100/60 transition">
+              <span class="flex items-center gap-1.5 min-w-0">
+                <i data-lucide="receipt" class="w-3.5 h-3.5 text-teal-700 shrink-0"></i>
+                <span id="step1CostSummaryText" class="truncate">Lihat Estimasi Biaya Masuk Unit Ini</span>
+              </span>
+              <span id="step1CostToggleIcon" class="text-teal-700 shrink-0">&#9662;</span>
+            </button>
+            <div id="step1CostEstimatorBody" class="hidden px-3 pb-3 pt-1 border-t border-teal-200/70 bg-white space-y-2"></div>
+          </div>
+          <div><label class="block font-bold text-slate-700 mb-1">Nama Lengkap Calon Siswa *</label><input id="regNama"
+              type="text" required placeholder="Sesuai Akta Kelahiran / KK"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-bold"></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-bold text-slate-700 mb-1">Jenis Kelamin *</label><select id="regJk" required
+                onchange="updateSelectedPeriodInfo()"
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white font-bold">
+                <option value="L">Laki-laki</option>
+                <option value="P">Perempuan</option>
+              </select></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Tanggal Lahir *</label><input id="regTglLahir"
+                type="date" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-bold"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-bold text-slate-700 mb-1">Tempat Lahir</label><input id="regTempatLahir"
+                type="text" placeholder="Kota kelahiran" class="w-full border border-slate-300 rounded-xl px-3 py-2.5">
+            </div>
+            <div><label class="block font-bold text-slate-700 mb-1">NIK Calon Siswa</label><input id="regNik"
+                type="text" inputmode="numeric" placeholder="16 digit NIK"
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5"></div>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block font-bold text-slate-700">Asal Sekolah (TK / SD Sebelumnya)</label>
+            <select id="regAsalQuick" onchange="onRegAsalQuickChange()"
+              class="w-full border border-emerald-300 rounded-xl px-3 py-2 bg-emerald-50/70 font-bold text-emerald-950 text-[11px]">
+              <option value="">-- Pilih jika Alumni SIT Al Qalam --</option>
+              <option value="TKIT Al Qalam">Alumni TKIT Al Qalam</option>
+              <option value="SDIT Al Qalam">Alumni SDIT Al Qalam</option>
+              <option value="SMPIT Al Qalam">Alumni SMPIT Al Qalam</option>
+              <option value="__MANUAL__">Sekolah Lain / Ketik Manual</option>
+            </select>
+            <input id="regAsalSekolah" type="text" placeholder="Nama TK / RA / SD / MI asal"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5">
+          </div>
+          <button type="button" onclick="goToRegStep(2)"
+            class="w-full py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold text-xs shadow flex items-center justify-center gap-1.5"><span>Lanjut
+              Data Orang Tua</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+        </div>
+
+        <div id="regStep2" class="hidden space-y-3">
+          <div class="font-extrabold text-sm text-emerald-950 border-b border-slate-100 pb-2">Langkah 2 &bull; Data
+            Orang Tua &amp; Keterangan Khusus</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-bold text-slate-700 mb-1">Nama Ayah *</label><input id="regAyah" type="text"
+                required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-semibold"></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Status Ayah</label><select id="regStatusAyah"
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white font-semibold">
+                <option value="Hidup">Hidup</option>
+                <option value="Wafat">Wafat (Almarhum)</option>
+              </select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-bold text-slate-700 mb-1">Nama Ibu *</label><input id="regIbu" type="text"
+                required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-semibold"></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Status Ibu</label><select id="regStatusIbu"
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white font-semibold">
+                <option value="Hidup">Hidup</option>
+                <option value="Wafat">Wafat (Almarhumah)</option>
+              </select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-bold text-slate-700 mb-1">No. WhatsApp Utama *</label><input id="regWa"
+                type="tel" required placeholder="0812..."
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-bold"></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Email (Opsional)</label><input id="regEmail"
+                type="email" placeholder="ortu@email.com" class="w-full border border-slate-300 rounded-xl px-3 py-2.5">
+            </div>
+          </div>
+          <div><label class="block font-bold text-slate-700 mb-1">Alamat Lengkap *</label><textarea id="regAlamat"
+              rows="2" required placeholder="Nama jalan, RT/RW, Kelurahan, Kecamatan..."
+              class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea></div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="font-extrabold text-[11px] text-slate-700">Informasi Tambahan (Untuk Penyesuaian Diskon)</div>
+            <label class="flex items-center gap-2 text-[11px] font-semibold cursor-pointer"><input id="regIsKaryawan"
+                type="checkbox"
+                onchange="document.getElementById('regKaryWrap').classList.toggle('hidden', !this.checked)"
+                class="rounded"><span>Salah satu orang tua adalah Pegawai / Guru Yayasan Al Qalam</span></label>
+            <div id="regKaryWrap" class="hidden"><input id="regNamaPegawai" type="text"
+                placeholder="Nama lengkap pegawai orang tua..."
+                class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></div>
+            <label class="flex items-center gap-2 text-[11px] font-semibold cursor-pointer"><input id="regIsSaudara"
+                type="checkbox"
+                onchange="document.getElementById('regSdrWrap').classList.toggle('hidden', !this.checked)"
+                class="rounded"><span>Memiliki saudara kandung yang masih aktif sekolah di Al Qalam</span></label>
+            <div id="regSdrWrap" class="hidden"><input id="regNamaSaudara" type="text"
+                placeholder="Nama lengkap &amp; kelas kakak/adik di Al Qalam..."
+                class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="goToRegStep(1)"
+              class="py-3 rounded-2xl border border-slate-300 font-bold text-slate-700">Kembali</button>
+            <button type="button" onclick="goToRegStep(3)"
+              class="py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold flex items-center justify-center gap-1"><span>Lanjut
+                Formulir</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+
+        <div id="regStep3" class="hidden space-y-3">
+          <div class="font-extrabold text-sm text-emerald-950 border-b border-slate-100 pb-2">Langkah 3 &bull; Biaya
+            Formulir &amp; Konfirmasi</div>
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
+            <div class="flex items-center justify-between"><span class="text-[11px] font-bold text-amber-900">Biaya
+                Pendaftaran / Formulir</span><span id="regBiayaDisplay"
+                class="text-base font-extrabold text-amber-950">Rp 250.000</span></div>
+            <div class="text-[11px] text-amber-900">Transfer ke: <strong id="regRekeningInfo">BSI Yayasan Al
+                Qalam</strong></div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Metode Pembayaran Formulir</label>
+            <select id="regMetodeBayar"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white font-bold">
+              <option value="Transfer Bank">Transfer Bank (Verifikasi Panitia)</option>
+              <option value="Bayar di Sekretariat">Bayar Tunai di Sekretariat Sekolah</option>
+            </select>
+          </div>
+          <div><label class="block font-bold text-slate-700 mb-1">Keterangan / Nama Pengirim Transfer</label><input
+              id="regBuktiKet" type="text" placeholder="Contoh: Transfer BSI a.n. Ahmad Rp 250.000"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5"></div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Upload Foto Bukti Transfer (Opsional)</label>
+            <input id="regBuktiFile" type="file" accept="image/*" onchange="handleBuktiImageSelect(this)"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 text-[11px]">
+            <img id="regBuktiPreview" class="hidden mt-2 max-h-36 rounded-xl border border-slate-200 object-contain">
+          </div>
+          <div id="regReviewCard" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] space-y-1">
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="goToRegStep(2)"
+              class="py-3 rounded-2xl border border-slate-300 font-bold text-slate-700">Kembali</button>
+            <button id="btnSubmitPublicReg" type="submit"
+              class="py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold shadow-lg flex items-center justify-center gap-1.5"><i
+                data-lucide="check-circle-2" class="w-4 h-4"></i><span>Kirim Pendaftaran</span></button>
+          </div>
+        </div>
+      </form>
+
+      <div id="regSuccessCard"
+        class="hidden bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-500 space-y-4 text-center text-xs">
+        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center"><i
+            data-lucide="check-circle-2" class="w-7 h-7"></i></div>
+        <div>
+          <h2 class="text-base font-extrabold text-emerald-950">Pendaftaran Berhasil Dikirim!</h2>
+          <p class="text-[11px] text-slate-500 mt-1">Simpan atau screenshot Nomor Pendaftaran &amp; PIN Akses berikut
+            untuk cek jadwal observasi dan pengumuman kelulusan.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-950 text-white space-y-1">
+          <div class="text-[10px] uppercase text-emerald-300 font-bold">Nomor Pendaftaran</div>
+          <div id="sucNoDaftar" class="text-xl font-black tracking-wider text-amber-300">-</div>
+          <div class="text-[11px] text-emerald-100">PIN Cek Status: <strong id="sucPin" class="text-white">-</strong>
+          </div>
+        </div>
+        <div id="sucMeta" class="text-[11px] text-slate-600 font-semibold"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="resetPublicFormNew()"
+            class="py-2.5 rounded-xl border border-slate-300 font-bold">Daftar Anak Lain</button>
+          <button type="button" onclick="jumpToStatusFromSuccess()"
+            class="py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold">Cek Status &amp; Jadwal</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="paneStatus" class="hidden space-y-3">
+      <form onsubmit="submitCheckStatus(event)"
+        class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3 text-xs">
+        <div class="font-extrabold text-sm text-emerald-950">Cek Status &amp; Jadwal Observasi</div>
+        <p class="text-[11px] text-slate-500">Masukkan Nomor Pendaftaran dan salah satu data verifikasi (Tanggal Lahir /
+          PIN Akses / No. WhatsApp).</p>
+        <div><label class="block font-bold text-slate-700 mb-1">Nomor Pendaftaran *</label><input id="chkNoReg"
+            type="text" required placeholder="Contoh: SPMB-2728-0001"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-extrabold uppercase"></div>
+        <div><label class="block font-bold text-slate-700 mb-1">PIN Akses / Tanggal Lahir (YYYY-MM-DD) / No. WA
+            *</label><input id="chkVerifKey" type="text" required placeholder="Contoh: 4821 atau 2020-05-12"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-semibold"></div>
+        <button id="btnCheckStatus" type="submit"
+          class="w-full py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold shadow flex items-center justify-center gap-1.5"><i
+            data-lucide="search" class="w-4 h-4"></i><span>Periksa Status Sekarang</span></button>
+      </form>
+      <div id="statusResultCard"
+        class="hidden bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3 text-xs"></div>
+    </section>
+
+    <!-- TAB: INFO BIAYA & DISKON UMUM (MOBILE CARD VIEW) -->
+    <section id="paneBiaya" class="hidden space-y-3">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3 text-xs">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <div class="font-extrabold text-sm text-emerald-950">Rincian Biaya Pendidikan</div>
+            <div class="text-[11px] text-slate-500">Tahun Ajaran <span id="biayaTaLabel" class="font-bold text-emerald-800">2027/2028</span></div>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-0.5 font-extrabold text-[11px]">
+            <button type="button" id="biayaJkLBtn" onclick="setBiayaJk('L')" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white shadow-sm">Putra</button>
+            <button type="button" id="biayaJkPBtn" onclick="setBiayaJk('P')" class="px-2.5 py-1 rounded-lg text-slate-600">Putri</button>
+          </div>
+        </div>
+
+        <div id="biayaControlsWrap" class="space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-extrabold text-slate-500 uppercase">Pilih Unit Sekolah</div>
+            <div id="biayaUnitChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Pilih Gelombang Pendaftaran</label>
+            <select id="biayaGelSelect" onchange="renderBiayaTabCard()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-bold text-xs"></select>
+          </div>
+        </div>
+
+        <div id="biayaDetailCard" class="space-y-2.5"></div>
+
+        <button id="biayaJumpDaftarBtn" type="button" onclick="jumpFromBiayaToDaftar()" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-xs shadow flex items-center justify-center gap-1.5">
+          <span>Daftar Unit Ini Sekarang</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Tempel URL Web App GAS modul SPMB (/exec) di bawah sebelum deploy Cloudflare Workers/Pages:
+    const DEFAULT_SPMB_API_URL = 'https://script.google.com/macros/s/AKfycbybIeWSSK7qJr5f11THgXXHj9eMI-QriRID0h90WPZtTk3SmbJeZeROkDTTrhhwFNHv/exec';
+    const STORAGE_SPMB_API = 'AL_QALAM_SPMB_API_URL_V1';
+    const STORAGE_SPMB_PUBLIC_CFG = 'AL_QALAM_SPMB_PUBLIC_CFG_V2';
+
+    let parentState = {
+      units: ['TKIT Al Qalam', 'SDIT Al Qalam', 'SMPIT Al Qalam', 'SMAIT Al Qalam', 'Pondok Pesantren Al Qalam'],
+      periods: [],
+      publicPosConnected: false,
+      publicSchemeColumns: [],
+      publicSchemes: [],
+      publicDiscounts: [],
+      targetTA: '2027/2028',
+      rekeningFormulir: '-',
+      linkWaPanitia: '',
+      buktiBase64: ''
+    };
+    let biayaSelectedUnit = '';
+    let biayaSelectedJk = 'L';
+    let step1EstimatorOpen = false;
+    let lastSuccessRegNo = '';
+    let lastSuccessPin = '';
+
+    function getSpmbApiUrl() {
+      if (DEFAULT_SPMB_API_URL) return DEFAULT_SPMB_API_URL;
+      try { return localStorage.getItem(STORAGE_SPMB_API) || ''; } catch (e) { return ''; }
+    }
+
+    function saveManualApiUrl() {
+      const val = document.getElementById('manualGasUrlInput').value.trim();
+      if (!val) return;
+      try { localStorage.setItem(STORAGE_SPMB_API, val); } catch (e) { }
+      loadPublicConfig();
+    }
+
+    async function callPublicSpmbApi(fnName, args) {
+      const apiUrl = getSpmbApiUrl();
+      if (!apiUrl) {
+        document.getElementById('apiConfigCard')?.classList.remove('hidden');
+        throw new Error('URL Server GAS SPMB belum diatur.');
+      }
+      const resp = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn: fnName, args: args || [] })
+      });
+      const json = await resp.json();
+      if (!json || (json.success === false && json.error)) {
+        throw new Error((json && json.error) || 'Gagal menghubungi server SPMB.');
+      }
+      return json;
+    }
+
+    function escHtml(s) {
+      return String(s === undefined || s === null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatRp(n) {
+      return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function switchParentTab(tab) {
+      const target = (tab === 'BIAYA' || tab === 'STATUS') ? tab : 'DAFTAR';
+      document.getElementById('paneDaftar').classList.toggle('hidden', target !== 'DAFTAR');
+      document.getElementById('paneBiaya').classList.toggle('hidden', target !== 'BIAYA');
+      document.getElementById('paneStatus').classList.toggle('hidden', target !== 'STATUS');
+
+      const activeCls = 'py-2.5 px-2 rounded-xl bg-emerald-800 text-white shadow flex items-center justify-center gap-1 transition';
+      const idleCls = 'py-2.5 px-2 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition';
+      document.getElementById('tabBtnDaftar').className = target === 'DAFTAR' ? activeCls : idleCls;
+      document.getElementById('tabBtnBiaya').className = target === 'BIAYA' ? activeCls : idleCls;
+      document.getElementById('tabBtnStatus').className = target === 'STATUS' ? activeCls : idleCls;
+      if (target === 'BIAYA') renderBiayaTabView();
+    }
+
+    function formatYayasanTwoLinesHtml(name) {
+      const clean = String(name || 'Yayasan Islam Al Qalam Amanah Ummat').trim();
+      const idx = clean.toLowerCase().indexOf('amanah ummat');
+      if (idx > 0) {
+        const line1 = clean.slice(0, idx).trim();
+        const line2 = clean.slice(idx).trim();
+        return `<div>${escHtml(line1)}</div><div>${escHtml(line2)}</div>`;
+      }
+      return `<div>${escHtml(clean)}</div>`;
+    }
+
+    function applyPublicConfigToUi(res) {
+      if (!res || typeof res !== 'object') return;
+      Object.assign(parentState, res);
+      if (res.namaYayasan) document.getElementById('hdrYayasan').innerHTML = formatYayasanTwoLinesHtml(res.namaYayasan);
+      if (res.linkWaPanitia) {
+        const wa = document.getElementById('hdrWaBtn');
+        wa.href = 'https://wa.me/' + String(res.linkWaPanitia).replace(/\D/g, '');
+        wa.classList.remove('hidden');
+        wa.classList.add('inline-flex');
+      }
+      document.getElementById('regTa').value = res.targetTA || '2027/2028';
+      document.getElementById('regRekeningInfo').textContent = res.rekeningFormulir || '-';
+      const uSel = document.getElementById('regUnit');
+      const prevUnit = uSel.value;
+      const units = res.units || parentState.units || [];
+      uSel.innerHTML = units.map(u => `<option value="${escHtml(u)}">${escHtml(u)}</option>`).join('');
+      if (prevUnit && units.includes(prevUnit)) uSel.value = prevUnit;
+      onParentUnitChange();
+      renderBiayaTabView();
+    }
+
+    async function loadPublicConfig() {
+      const ind = document.getElementById('publicLoadIndicator');
+      let hydrated = false;
+      try {
+        const cachedRaw = localStorage.getItem(STORAGE_SPMB_PUBLIC_CFG);
+        if (cachedRaw) {
+          const cachedObj = JSON.parse(cachedRaw);
+          if (cachedObj && Array.isArray(cachedObj.units) && cachedObj.units.length) {
+            applyPublicConfigToUi(cachedObj);
+            hydrated = true;
+          }
+        }
+      } catch (eCache) {}
+
+      if (!hydrated && ind) ind.classList.remove('hidden');
+
+      try {
+        const res = await callPublicSpmbApi('getPublicSpmbConfig', []);
+        document.getElementById('apiConfigCard')?.classList.add('hidden');
+        applyPublicConfigToUi(res);
+        try { localStorage.setItem(STORAGE_SPMB_PUBLIC_CFG, JSON.stringify(res)); } catch (eSave) {}
+      } catch (err) {
+        if (!hydrated) {
+          document.getElementById('regUnit').innerHTML = parentState.units.map(u => `<option value="${escHtml(u)}">${escHtml(u)}</option>`).join('');
+          document.getElementById('regTa').value = parentState.targetTA;
+          onParentUnitChange();
+          renderBiayaTabView();
+        }
+      } finally {
+        if (ind) ind.classList.add('hidden');
+      }
+    }
+
+    function onParentUnitChange() {
+      const unit = document.getElementById('regUnit').value;
+      const uUpper = String(unit || '').toUpperCase();
+      document.getElementById('regTingkat').value = uUpper.includes('TK') ? 'TK A' : (uUpper.includes('SMP') || uUpper.includes('PONDOK') ? 'Kelas 7' : (uUpper.includes('SMA') ? 'Kelas 10' : 'Kelas 1'));
+      const matchedPeriods = (parentState.periods || []).filter(p => p.Unit_Sekolah === unit);
+      const gSel = document.getElementById('regGelombang');
+      gSel.innerHTML = matchedPeriods.length
+        ? matchedPeriods.map(p => `<option value="${escHtml(p.Gelombang)}">${escHtml(p.Gelombang)} (Sisa ${p.Sisa_Kuota})</option>`).join('')
+        : `<option value="Gelombang 1">Gelombang 1</option><option value="Gelombang 2">Gelombang 2</option>`;
+      updateSelectedPeriodInfo();
+    }
+
+    function updateSelectedPeriodInfo() {
+      const unit = document.getElementById('regUnit').value;
+      const gel = document.getElementById('regGelombang').value;
+      const jk = document.getElementById('regJk')?.value || 'L';
+      const p = (parentState.periods || []).find(x => x.Unit_Sekolah === unit && x.Gelombang === gel);
+      const biaya = p ? p.Biaya_Formulir : 250000;
+      document.getElementById('regBiayaDisplay').textContent = formatRp(biaya);
+      document.getElementById('regPeriodInfoBox').textContent = p
+        ? `${p.Gelombang}: Buka ${p.Tanggal_Mulai || '-'} s/d ${p.Tanggal_Selesai || '-'} • Sisa Kuota ${p.Sisa_Kuota} kursi • Biaya Formulir ${formatRp(biaya)}`
+        : `${gel} • Biaya Formulir ${formatRp(biaya)}`;
+      updateStep1CostEstimator(unit, gel, jk);
+    }
+
+    function computePublicFeeSummary(unit, gel, jk) {
+      const colOrder = {};
+      const colNames = {};
+      const colTypes = {};
+      (parentState.publicSchemeColumns || []).forEach((c, idx) => {
+        const k = String(c.Kode_Kategori || '').toUpperCase();
+        if (!k) return;
+        colOrder[k] = Number(c.Urutan) || (idx + 1);
+        colNames[k] = c.Nama_Kolom || k;
+        colTypes[k] = String(c.Periode_Tipe || '').toUpperCase();
+      });
+
+      const rawUnitSchemes = (parentState.publicSchemes || []).filter(s =>
+        s.Unit_Sekolah === unit || s.Unit_Sekolah === 'Semua Unit'
+      );
+      if (!rawUnitSchemes.length) return null;
+
+      // Ambil per kategori biaya yang paling spesifik untuk unit & kelas awal
+      const byKat = new Map();
+      rawUnitSchemes.forEach(s => {
+        const k = String(s.Kategori_Biaya || '').toUpperCase();
+        if (!k) return;
+        const prev = byKat.get(k);
+        if (!prev || (prev.Unit_Sekolah === 'Semua Unit' && s.Unit_Sekolah === unit)) {
+          byKat.set(k, s);
+        }
+      });
+
+      const isPutri = String(jk || 'L').toUpperCase() === 'P';
+      const initialItems = [];
+      let sppItem = null;
+      let brutoAwal = 0;
+
+      Array.from(byKat.values())
+        .sort((a, b) => (colOrder[a.Kategori_Biaya] || 99) - (colOrder[b.Kategori_Biaya] || 99))
+        .forEach(s => {
+          const k = String(s.Kategori_Biaya || '').toUpperCase();
+          const lk = Number(s.Nominal_Laki) || 0;
+          const pr = Number(s.Nominal_Perempuan) || 0;
+          const nominal = (lk > 0 || pr > 0) ? (isPutri ? pr : lk) : (Number(s.Nominal_Umum) || 0);
+          if (nominal <= 0) return;
+
+          const label = colNames[k] || s.Nama_Biaya || k;
+          const subNote = (lk > 0 || pr > 0) ? (isPutri ? 'Putri' : 'Putra') : '';
+          const isSpp = k === 'SPP' || colTypes[k] === 'BULANAN';
+          if (isSpp) {
+            sppItem = { kategori: k, label, nominal };
+          } else {
+            initialItems.push({ kategori: k, label, subNote, nominal });
+            brutoAwal += nominal;
+          }
+        });
+
+      // Pertahanan berlapis: hanya tampilkan GELOMBANG dan SAUDARA_ALUMNI / SAUDARA_KANDUNG
+      const gelNorm = String(gel || '').trim().toLowerCase();
+      const pubDiscounts = (parentState.publicDiscounts || []).filter(d => {
+        if (d.Unit_Sekolah && d.Unit_Sekolah !== 'Semua Unit' && d.Unit_Sekolah !== unit) return false;
+        const j = String(d.Jenis_Diskon || '').toUpperCase();
+        return j === 'GELOMBANG' || j === 'SAUDARA_ALUMNI' || j === 'SAUDARA_KANDUNG';
+      });
+
+      const gelDiscounts = [];
+      let totalPotGel = 0;
+      pubDiscounts.filter(d => String(d.Jenis_Diskon || '').toUpperCase() === 'GELOMBANG').forEach(d => {
+        const kr = String(d.Kriteria_Label || '').trim().toLowerCase();
+        if (kr && gelNorm && kr !== gelNorm) return;
+        const target = String(d.Target_Kategori_Biaya || 'SEMUA').toUpperCase();
+        const tipe = String(d.Tipe_Potongan || 'NOMINAL').toUpperCase();
+        const nilai = Number(d.Nilai_Potongan) || 0;
+        let pot = 0;
+        if (target === 'SEMUA') {
+          pot = tipe === 'PERSEN' ? Math.round(brutoAwal * nilai / 100) : Math.min(brutoAwal, nilai);
+        } else {
+          const hitItem = initialItems.find(x => x.kategori === target);
+          if (hitItem) {
+            pot = tipe === 'PERSEN' ? Math.round(hitItem.nominal * nilai / 100) : Math.min(hitItem.nominal, nilai);
+          }
+        }
+        if (pot > 0) {
+          totalPotGel += pot;
+          gelDiscounts.push({
+            label: d.Kriteria_Label || gel,
+            targetLabel: target === 'SEMUA' ? 'Semua Biaya Awal' : (colNames[target] || target),
+            potongan: pot,
+            rawInfo: tipe === 'PERSEN' ? `${nilai}%` : formatRp(nilai)
+          });
+        }
+      });
+
+      const saudaraPromos = pubDiscounts
+        .filter(d => {
+          const j = String(d.Jenis_Diskon || '').toUpperCase();
+          return j === 'SAUDARA_ALUMNI' || j === 'SAUDARA_KANDUNG';
+        })
+        .map(d => {
+          const target = String(d.Target_Kategori_Biaya || 'GEDUNG').toUpperCase();
+          const tipe = String(d.Tipe_Potongan || 'NOMINAL').toUpperCase();
+          const nilai = Number(d.Nilai_Potongan) || 0;
+          return {
+            label: d.Kriteria_Label || 'Diskon Saudara Kandung / Alumni SIT Al Qalam',
+            targetLabel: target === 'SEMUA' ? 'Semua Biaya' : (colNames[target] || target),
+            potLabel: tipe === 'PERSEN' ? `${nilai}%` : formatRp(nilai)
+          };
+        });
+
+      return {
+        unit,
+        gel,
+        jk,
+        initialItems,
+        sppItem,
+        brutoAwal,
+        gelDiscounts,
+        totalPotGel,
+        estimasiAwal: Math.max(0, brutoAwal - totalPotGel),
+        saudaraPromos
+      };
+    }
+
+    function renderPublicCostBreakdownHtml(summary) {
+      if (!summary || (!summary.initialItems.length && !summary.sppItem)) {
+        return `<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center text-[11px] text-slate-500">Rincian tarif skema biaya untuk unit ini belum dipublikasikan oleh panitia.</div>`;
+      }
+      return `
+        <div class="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100 overflow-hidden">
+          <div class="px-3 py-2 bg-slate-50 flex items-center justify-between text-[10px] font-extrabold text-slate-500 uppercase">
+            <span>Biaya Awal &amp; Tahunan (${summary.jk === 'P' ? 'Putri' : 'Putra'})</span>
+            <span>Nominal</span>
+          </div>
+          ${summary.initialItems.map(it => `
+            <div class="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+              <div class="font-semibold text-slate-700">${escHtml(it.label)}${it.subNote ? ` <span class="text-[10px] text-slate-400">(${escHtml(it.subNote)})</span>` : ''}</div>
+              <div class="font-bold text-slate-900 whitespace-nowrap">${formatRp(it.nominal)}</div>
+            </div>
+          `).join('')}
+          ${summary.gelDiscounts.map(gd => `
+            <div class="px-3 py-2 bg-emerald-50/70 flex items-center justify-between gap-2 text-[11px]">
+              <div class="font-bold text-emerald-800">Potongan ${escHtml(gd.label)} <span class="font-normal text-[10px]">(${escHtml(gd.targetLabel)})</span></div>
+              <div class="font-extrabold text-emerald-700 whitespace-nowrap">-${formatRp(gd.potongan)}</div>
+            </div>
+          `).join('')}
+          <div class="px-3 py-2.5 bg-emerald-900 text-white flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] text-emerald-200 font-bold uppercase">Estimasi Total Biaya Awal</div>
+              ${summary.totalPotGel > 0 ? `<div class="text-[10px] text-emerald-200">Hemat ${formatRp(summary.totalPotGel)} di ${escHtml(summary.gel)}</div>` : ''}
+            </div>
+            <div class="text-sm font-extrabold text-amber-300 whitespace-nowrap">${formatRp(summary.estimasiAwal)}</div>
+          </div>
+        </div>
+        ${summary.sppItem ? `
+          <div class="rounded-2xl border border-sky-200 bg-sky-50 px-3 py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-sky-950 text-[11px]">${escHtml(summary.sppItem.label)}</div>
+              <div class="text-[10px] text-sky-700">Dibayarkan setiap bulan mulai Juli ${escHtml(String(parentState.targetTA || '2027/2028').split('/')[0])}</div>
+            </div>
+            <div class="font-extrabold text-sm text-sky-900 whitespace-nowrap">${formatRp(summary.sppItem.nominal)}<span class="text-[10px] font-semibold">/bln</span></div>
+          </div>
+        ` : ''}
+        ${summary.saudaraPromos.length ? `
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2.5 space-y-1">
+            <div class="font-extrabold text-amber-950 text-[11px] flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>Promo Tambahan Tersedia</span>
+            </div>
+            ${summary.saudaraPromos.map(sp => `
+              <div class="text-[11px] text-amber-900">&bull; <strong>${escHtml(sp.label)}</strong>: potongan <strong>${escHtml(sp.potLabel)}</strong> pada ${escHtml(sp.targetLabel)}</div>
+            `).join('')}
+          </div>
+        ` : ''}
+        <div class="text-[10px] text-slate-400 px-1 leading-relaxed">* Estimasi di atas bersifat informatif sesuai tarif TA ${escHtml(parentState.targetTA || '2027/2028')}. Potongan tambahan (seperti Saudara Kandung/Alumni) diverifikasi panitia saat daftar ulang.</div>
+      `;
+    }
+
+    function updateStep1CostEstimator(unit, gel, jk) {
+      const wrap = document.getElementById('step1CostEstimatorWrap');
+      const sumEl = document.getElementById('step1CostSummaryText');
+      const bodyEl = document.getElementById('step1CostEstimatorBody');
+      if (!wrap || !sumEl || !bodyEl) return;
+
+      const summary = computePublicFeeSummary(unit, gel, jk);
+      if (!summary || (!summary.initialItems.length && !summary.sppItem)) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const sppStr = summary.sppItem ? ` • SPP ${formatRp(summary.sppItem.nominal)}/bln` : '';
+      sumEl.textContent = `Est. Biaya Awal: ${formatRp(summary.estimasiAwal)}${sppStr}`;
+      bodyEl.innerHTML = renderPublicCostBreakdownHtml(summary);
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function toggleStep1CostEstimator() {
+      step1EstimatorOpen = !step1EstimatorOpen;
+      const bodyEl = document.getElementById('step1CostEstimatorBody');
+      const icoEl = document.getElementById('step1CostToggleIcon');
+      if (bodyEl) bodyEl.classList.toggle('hidden', !step1EstimatorOpen);
+      if (icoEl) icoEl.innerHTML = step1EstimatorOpen ? '&#9652;' : '&#9662;';
+    }
+
+    function setBiayaUnit(unit) {
+      biayaSelectedUnit = unit;
+      renderBiayaTabView();
+    }
+
+    function setBiayaJk(jk) {
+      biayaSelectedJk = jk === 'P' ? 'P' : 'L';
+      const lBtn = document.getElementById('biayaJkLBtn');
+      const pBtn = document.getElementById('biayaJkPBtn');
+      if (lBtn && pBtn) {
+        lBtn.className = biayaSelectedJk === 'L' ? 'px-2.5 py-1 rounded-lg bg-emerald-800 text-white shadow-sm' : 'px-2.5 py-1 rounded-lg text-slate-600';
+        pBtn.className = biayaSelectedJk === 'P' ? 'px-2.5 py-1 rounded-lg bg-emerald-800 text-white shadow-sm' : 'px-2.5 py-1 rounded-lg text-slate-600';
+      }
+      renderBiayaTabCard();
+    }
+
+    function getUnitsWithPublishedRates() {
+      const units = parentState.units || [];
+      return units.filter(u => {
+        const sumL = computePublicFeeSummary(u, 'Gelombang 1', 'L');
+        const sumP = computePublicFeeSummary(u, 'Gelombang 1', 'P');
+        const hasL = sumL && (sumL.brutoAwal > 0 || (sumL.sppItem && sumL.sppItem.nominal > 0));
+        const hasP = sumP && (sumP.brutoAwal > 0 || (sumP.sppItem && sumP.sppItem.nominal > 0));
+        return Boolean(hasL || hasP);
+      });
+    }
+
+    function renderBiayaTabView() {
+      const taEl = document.getElementById('biayaTaLabel');
+      if (taEl) taEl.textContent = parentState.targetTA || '2027/2028';
+      const units = getUnitsWithPublishedRates();
+      const ctrlWrap = document.getElementById('biayaControlsWrap');
+      const jumpBtn = document.getElementById('biayaJumpDaftarBtn');
+      const cardEl = document.getElementById('biayaDetailCard');
+
+      if (!units.length) {
+        biayaSelectedUnit = '';
+        if (ctrlWrap) ctrlWrap.classList.add('hidden');
+        if (jumpBtn) jumpBtn.classList.add('hidden');
+        if (cardEl) {
+          cardEl.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center text-[11px] text-slate-500">Rincian biaya pendidikan sedang diperbarui oleh panitia. Silakan hubungi panitia melalui tombol WhatsApp di atas.</div>`;
+        }
+        return;
+      }
+
+      if (ctrlWrap) ctrlWrap.classList.remove('hidden');
+      if (jumpBtn) jumpBtn.classList.remove('hidden');
+      if (!biayaSelectedUnit || !units.includes(biayaSelectedUnit)) biayaSelectedUnit = units[0];
+
+      const chipsEl = document.getElementById('biayaUnitChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = units.map(u => {
+          const active = u === biayaSelectedUnit;
+          return `<button type="button" onclick="setBiayaUnit('${escHtml(u)}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition ${active ? 'bg-emerald-800 text-white border-emerald-800 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${escHtml(u)}</button>`;
+        }).join('');
+      }
+
+      const matchedPeriods = (parentState.periods || []).filter(p => p.Unit_Sekolah === biayaSelectedUnit);
+      const gSel = document.getElementById('biayaGelSelect');
+      if (gSel) {
+        const prevGel = gSel.value;
+        gSel.innerHTML = matchedPeriods.length
+          ? matchedPeriods.map(p => `<option value="${escHtml(p.Gelombang)}">${escHtml(p.Gelombang)} (Sisa ${p.Sisa_Kuota} kursi)</option>`).join('')
+          : `<option value="Gelombang 1">Gelombang 1</option><option value="Gelombang 2">Gelombang 2</option>`;
+        if (prevGel && Array.from(gSel.options).some(o => o.value === prevGel)) gSel.value = prevGel;
+      }
+      renderBiayaTabCard();
+    }
+
+    function renderBiayaTabCard() {
+      const gel = document.getElementById('biayaGelSelect')?.value || 'Gelombang 1';
+      const cardEl = document.getElementById('biayaDetailCard');
+      if (!cardEl) return;
+      const summary = computePublicFeeSummary(biayaSelectedUnit, gel, biayaSelectedJk);
+      cardEl.innerHTML = renderPublicCostBreakdownHtml(summary);
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function jumpFromBiayaToDaftar() {
+      const uSel = document.getElementById('regUnit');
+      if (uSel && biayaSelectedUnit) uSel.value = biayaSelectedUnit;
+      onParentUnitChange();
+      const gSel = document.getElementById('regGelombang');
+      const biayaGel = document.getElementById('biayaGelSelect')?.value;
+      if (gSel && biayaGel && Array.from(gSel.options).some(o => o.value === biayaGel)) gSel.value = biayaGel;
+      const jkSel = document.getElementById('regJk');
+      if (jkSel) jkSel.value = biayaSelectedJk;
+      updateSelectedPeriodInfo();
+      switchParentTab('DAFTAR');
+      goToRegStep(1);
+    }
+
+    function onRegAsalQuickChange() {
+      const sel = document.getElementById('regAsalQuick');
+      const inp = document.getElementById('regAsalSekolah');
+      if (sel.value === '__MANUAL__') { inp.value = ''; inp.focus(); }
+      else if (sel.value) inp.value = sel.value;
+    }
+
+    function goToRegStep(stepNum) {
+      if (stepNum === 2) {
+        if (!document.getElementById('regNama').value.trim() || !document.getElementById('regTglLahir').value) {
+          alert('Lengkapi Nama Lengkap dan Tanggal Lahir calon siswa terlebih dahulu.');
+          return;
+        }
+      }
+      if (stepNum === 3) {
+        if (!document.getElementById('regAyah').value.trim() || !document.getElementById('regIbu').value.trim() || !document.getElementById('regWa').value.trim() || !document.getElementById('regAlamat').value.trim()) {
+          alert('Lengkapi Nama Ayah, Nama Ibu, Nomor WhatsApp, dan Alamat Lengkap terlebih dahulu.');
+          return;
+        }
+        document.getElementById('regReviewCard').innerHTML = `
+          <div class="font-bold text-slate-800">Ringkasan Pendaftaran:</div>
+          <div>Siswa: <strong>${escHtml(document.getElementById('regNama').value)}</strong> (${document.getElementById('regJk').value})</div>
+          <div>Tujuan: <strong>${escHtml(document.getElementById('regUnit').value)}</strong> &bull; ${escHtml(document.getElementById('regGelombang').value)} (TA ${escHtml(document.getElementById('regTa').value)})</div>
+          <div>WA Ortu: <strong>${escHtml(document.getElementById('regWa').value)}</strong></div>
+        `;
+      }
+      [1, 2, 3].forEach(n => {
+        document.getElementById('regStep' + n).classList.toggle('hidden', n !== stepNum);
+        const ind = document.getElementById('stepInd' + n);
+        ind.className = n === stepNum
+          ? 'p-2 rounded-xl bg-emerald-800 text-white shadow'
+          : (n < stepNum ? 'p-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800' : 'p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500');
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleBuktiImageSelect(inp) {
+      const file = inp.files && inp.files[0];
+      const prev = document.getElementById('regBuktiPreview');
+      if (!file) { parentState.buktiBase64 = ''; prev.classList.add('hidden'); return; }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          parentState.buktiBase64 = dataUrl;
+          prev.src = dataUrl;
+          prev.classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitPublicRegistration(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitPublicReg');
+      btn.disabled = true;
+      btn.innerText = 'Mengirim...';
+      try {
+        const unit = document.getElementById('regUnit').value;
+        const gel = document.getElementById('regGelombang').value;
+        const p = (parentState.periods || []).find(x => x.Unit_Sekolah === unit && x.Gelombang === gel);
+        const res = await callPublicSpmbApi('submitPublicSpmbRegistration', [{
+          Tahun_Ajaran: document.getElementById('regTa').value,
+          Unit_Sekolah: unit,
+          Tingkat_Tujuan: document.getElementById('regTingkat').value.trim(),
+          Gelombang_Daftar: gel,
+          Nama_Lengkap: document.getElementById('regNama').value.trim(),
+          JK: document.getElementById('regJk').value,
+          Tgl_Lahir: document.getElementById('regTglLahir').value,
+          Tempat_Lahir: document.getElementById('regTempatLahir').value.trim(),
+          NIK_Siswa: document.getElementById('regNik').value.trim(),
+          Asal_Sekolah: document.getElementById('regAsalSekolah').value.trim(),
+          Nama_Ayah: document.getElementById('regAyah').value.trim(),
+          Status_Ayah: document.getElementById('regStatusAyah').value,
+          Nama_Ibu: document.getElementById('regIbu').value.trim(),
+          Status_Ibu: document.getElementById('regStatusIbu').value,
+          No_WA_Utama: document.getElementById('regWa').value.trim(),
+          Email_Ortu: document.getElementById('regEmail').value.trim(),
+          Alamat_Lengkap: document.getElementById('regAlamat').value.trim(),
+          Is_Anak_Karyawan: document.getElementById('regIsKaryawan').checked ? 'Ya' : 'Tidak',
+          Pegawai_Nama_Ortu: document.getElementById('regNamaPegawai').value.trim(),
+          Punya_Saudara_Aktif: document.getElementById('regIsSaudara').checked ? 'Ya' : 'Tidak',
+          Saudara_Nama: document.getElementById('regNamaSaudara').value.trim(),
+          Biaya_Formulir_Nominal: p ? p.Biaya_Formulir : 250000,
+          Metode_Bayar_Formulir: document.getElementById('regMetodeBayar').value,
+          Bukti_Bayar_Ket: document.getElementById('regBuktiKet').value.trim(),
+          Bukti_Bayar_Url: parentState.buktiBase64 || ''
+        }]);
+        lastSuccessRegNo = res.noPendaftaran;
+        lastSuccessPin = res.pinAkses;
+        document.getElementById('sucNoDaftar').textContent = res.noPendaftaran;
+        document.getElementById('sucPin').textContent = res.pinAkses;
+        document.getElementById('sucMeta').textContent = `${res.record?.Nama_Lengkap || ''} • ${unit} (${gel})`;
+        document.getElementById('spmbRegForm').classList.add('hidden');
+        document.getElementById('regSuccessCard').classList.remove('hidden');
+      } catch (err) {
+        alert('Gagal mengirim pendaftaran: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Kirim Pendaftaran</span>';
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+    }
+
+    function resetPublicFormNew() {
+      document.getElementById('spmbRegForm').reset();
+      parentState.buktiBase64 = '';
+      document.getElementById('regBuktiPreview').classList.add('hidden');
+      document.getElementById('regKaryWrap').classList.add('hidden');
+      document.getElementById('regSdrWrap').classList.add('hidden');
+      document.getElementById('regSuccessCard').classList.add('hidden');
+      document.getElementById('spmbRegForm').classList.remove('hidden');
+      document.getElementById('regTa').value = parentState.targetTA;
+      onParentUnitChange();
+      goToRegStep(1);
+    }
+
+    function jumpToStatusFromSuccess() {
+      switchParentTab('STATUS');
+      document.getElementById('chkNoReg').value = lastSuccessRegNo;
+      document.getElementById('chkVerifKey').value = lastSuccessPin;
+      submitCheckStatus({ preventDefault: () => { } });
+    }
+
+    async function submitCheckStatus(e) {
+      e.preventDefault();
+      const noReg = document.getElementById('chkNoReg').value.trim();
+      const verif = document.getElementById('chkVerifKey').value.trim();
+      const card = document.getElementById('statusResultCard');
+      const btn = document.getElementById('btnCheckStatus');
+      btn.disabled = true;
+      btn.innerText = 'Memeriksa...';
+      try {
+        const res = await callPublicSpmbApi('checkPublicSpmbStatus', [noReg, verif]);
+        const d = res.data;
+        const formOk = d.Status_Formulir === 'Terverifikasi';
+        const hasJadwal = Boolean(d.Tanggal_Observasi);
+        const selColor = d.Status_Seleksi === 'Lulus Observasi'
+          ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+          : (d.Status_Seleksi === 'Tidak Diterima' ? 'bg-rose-100 text-rose-800 border-rose-200' : 'bg-sky-50 text-sky-900 border-sky-200');
+
+        card.classList.remove('hidden');
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div>
+              <div class="text-[10px] font-extrabold text-emerald-800">${escHtml(d.No_Pendaftaran)} &bull; TA ${escHtml(d.Tahun_Ajaran)}</div>
+              <div class="text-base font-extrabold text-slate-900">${escHtml(d.Nama_Lengkap)}</div>
+              <div class="text-[11px] text-slate-500">${escHtml(d.Unit_Sekolah)} &bull; ${escHtml(d.Tingkat_Tujuan)} (${escHtml(d.Gelombang_Daftar)})</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full border font-extrabold text-[10px] ${selColor}">${escHtml(d.Status_Seleksi)}</span>
+          </div>
+          <div class="space-y-2">
+            <div class="p-3 rounded-2xl ${formOk ? 'bg-emerald-50 border border-emerald-200' : 'bg-amber-50 border border-amber-200'}">
+              <div class="text-[10px] font-bold uppercase ${formOk ? 'text-emerald-700' : 'text-amber-800'}">1. Status Verifikasi Formulir</div>
+              <div class="font-extrabold text-slate-900 mt-0.5">${escHtml(d.Status_Formulir)} (${formatRp(d.Biaya_Formulir_Nominal)})</div>
+              ${!formOk ? `<div class="text-[10px] text-amber-800 mt-0.5">Rekening: ${escHtml(res.rekeningFormulir || '-')}</div>` : ''}
+            </div>
+            <div class="p-3 rounded-2xl ${hasJadwal ? 'bg-sky-50 border border-sky-200' : 'bg-slate-50 border border-slate-200'}">
+              <div class="text-[10px] font-bold uppercase ${hasJadwal ? 'text-sky-800' : 'text-slate-500'}">2. Jadwal Observasi Calon Siswa</div>
+              ${hasJadwal ? `
+                <div class="font-extrabold text-slate-900 mt-0.5">${escHtml(d.Tanggal_Observasi)} &bull; ${escHtml(d.Jam_Observasi || '-')}</div>
+                <div class="text-[11px] text-slate-700">Lokasi: <strong>${escHtml(d.Lokasi_Observasi || '-')}</strong></div>
+                <div class="text-[11px] text-slate-700">Penguji: ${escHtml(d.Penguji_Observasi || 'Tim SPMB')}</div>
+                ${d.Catatan_Jadwal ? `<div class="text-[10px] text-sky-900 mt-1 italic">${escHtml(d.Catatan_Jadwal)}</div>` : ''}
+              ` : `<div class="text-[11px] text-slate-500 mt-0.5">Jadwal observasi akan muncul otomatis setelah formulir diverifikasi panitia.</div>`}
+            </div>
+            <div class="p-3 rounded-2xl border ${selColor}">
+              <div class="text-[10px] font-bold uppercase">3. Hasil Seleksi &amp; Daftar Ulang</div>
+              <div class="font-extrabold mt-0.5">${escHtml(d.Status_Seleksi)}</div>
+              ${d.Catatan_Observasi ? `<div class="text-[11px] mt-0.5">${escHtml(d.Catatan_Observasi)}</div>` : ''}
+              ${d.Status_Seleksi === 'Lulus Observasi' ? `
+                <div class="mt-1.5 pt-1.5 border-t border-emerald-200 text-[11px] font-semibold text-emerald-900">
+                  ${d.Status_Tagihan_POS === 'Sudah'
+              ? '✓ Data telah masuk SIS Utama &amp; Tagihan Daftar Ulang (Tahunan + SPP Juli) sudah siap dibayar melalui Kasir POS Al Qalam.'
+              : 'Selamat! Ananda dinyatakan Lulus Observasi. Silakan menunggu proses aktivasi Daftar Ulang dari panitia / kasir.'}
+                </div>` : ''}
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        card.classList.add('hidden');
+        alert(err.message || err);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="search" class="w-4 h-4"></i><span>Periksa Status Sekarang</span>';
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      loadPublicConfig();
+    });
+  </script>
+</body>
+
+</html>
