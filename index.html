@@ -185,6 +185,19 @@
             </select>
             <input id="regAsalSekolah" type="text" placeholder="Nama TK / RA / SD / MI asal"
               class="w-full border border-slate-300 rounded-xl px-3 py-2.5">
+            <div id="regAlumniAutofillPanel" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-3 space-y-2 text-[11px]">
+              <div class="font-extrabold text-emerald-950 flex items-center justify-between gap-2">
+                <span>Tarik Biodata Otomatis Alumni SIT Al Qalam</span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200">Cepat</span>
+              </div>
+              <p class="text-[10px] text-emerald-800">Masukkan <strong>NIS / NISN</strong> lama beserta <strong>Tanggal Lahir</strong> ananda agar biodata anak &amp; orang tua terisi otomatis.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="regAlumniNisInput" type="text" placeholder="NIS atau NISN lama" class="border border-emerald-300 rounded-xl px-2.5 py-2 bg-white font-mono font-bold">
+                <input id="regAlumniTglInput" type="date" class="border border-emerald-300 rounded-xl px-2.5 py-2 bg-white font-bold">
+                <button id="btnTarikAlumniSpmb" type="button" onclick="fetchAlumniBiodataForSpmb()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold">Tarik Data</button>
+              </div>
+              <div id="regAlumniStatusMsg" class="hidden text-[10px] font-bold"></div>
+            </div>
           </div>
           <button type="button" onclick="goToRegStep(2)"
             class="w-full py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold text-xs shadow flex items-center justify-center gap-1.5"><span>Lanjut
@@ -1248,8 +1261,78 @@
     function onRegAsalQuickChange() {
       const sel = document.getElementById('regAsalQuick');
       const inp = document.getElementById('regAsalSekolah');
+      const panel = document.getElementById('regAlumniAutofillPanel');
+      const isInternal = sel.value && sel.value !== '__MANUAL__';
       if (sel.value === '__MANUAL__') { inp.value = ''; inp.focus(); }
       else if (sel.value) inp.value = sel.value;
+      if (panel) {
+        panel.classList.toggle('hidden', !isInternal);
+        if (isInternal) {
+          const curDob = document.getElementById('regTglLahir')?.value || '';
+          const alumniDob = document.getElementById('regAlumniTglInput');
+          if (alumniDob && !alumniDob.value && curDob) alumniDob.value = curDob;
+        }
+      }
+    }
+
+    async function fetchAlumniBiodataForSpmb() {
+      const nis = String(document.getElementById('regAlumniNisInput')?.value || '').trim();
+      const dob = String(document.getElementById('regAlumniTglInput')?.value || document.getElementById('regTglLahir')?.value || '').trim();
+      const msgEl = document.getElementById('regAlumniStatusMsg');
+      const btn = document.getElementById('btnTarikAlumniSpmb');
+      if (!nis || !dob) {
+        if (msgEl) {
+          msgEl.className = 'text-[10px] font-bold text-rose-700';
+          msgEl.textContent = 'Isi NIS/NISN lama dan Tanggal Lahir ananda terlebih dahulu.';
+          msgEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Mencari...'; }
+      if (msgEl) {
+        msgEl.className = 'text-[10px] font-bold text-emerald-800';
+        msgEl.textContent = 'Mencocokkan data dengan SIS Utama...';
+        msgEl.classList.remove('hidden');
+      }
+      try {
+        const res = await callPublicSpmbApi('lookupPublicAlumniSpmb', [nis, dob]);
+        if (!res || !res.success || !res.data) {
+          throw new Error((res && res.error) || 'Data alumni tidak ditemukan.');
+        }
+        const d = res.data;
+        if (d.Nama_Lengkap) document.getElementById('regNama').value = d.Nama_Lengkap;
+        if (d.JK) document.getElementById('regJk').value = (/^p/i.test(d.JK) ? 'P' : 'L');
+        if (d.Tgl_Lahir) document.getElementById('regTglLahir').value = d.Tgl_Lahir;
+        if (d.Tempat_Lahir) document.getElementById('regTempatLahir').value = d.Tempat_Lahir;
+        if (d.NIK_Siswa) document.getElementById('regNik').value = d.NIK_Siswa;
+        if (d.Unit_Asal) document.getElementById('regAsalSekolah').value = d.Unit_Asal;
+        if (d.Nama_Ayah) document.getElementById('regAyah').value = d.Nama_Ayah;
+        if (d.Status_Ayah) document.getElementById('regStatusAyah').value = /wafat/i.test(d.Status_Ayah) ? 'Wafat' : 'Hidup';
+        if (d.Nama_Ibu) document.getElementById('regIbu').value = d.Nama_Ibu;
+        if (d.Status_Ibu) document.getElementById('regStatusIbu').value = /wafat/i.test(d.Status_Ibu) ? 'Wafat' : 'Hidup';
+        if (d.No_WA_Utama) document.getElementById('regWa').value = d.No_WA_Utama;
+        if (d.Email_Ortu) document.getElementById('regEmail').value = d.Email_Ortu;
+        if (d.Alamat_Lengkap) document.getElementById('regAlamat').value = d.Alamat_Lengkap;
+        const isKary = /^ya$/i.test(String(d.Is_Anak_Karyawan || ''));
+        const cbKary = document.getElementById('regIsKaryawan');
+        if (cbKary) {
+          cbKary.checked = isKary;
+          document.getElementById('regKaryWrap')?.classList.toggle('hidden', !isKary);
+          if (isKary && d.Pegawai_Nama_Ortu) document.getElementById('regNamaPegawai').value = d.Pegawai_Nama_Ortu;
+        }
+        updateSelectedPeriodInfo();
+        if (msgEl) {
+          msgEl.className = 'text-[10px] font-bold text-emerald-800';
+          msgEl.textContent = `Data alumni "${d.Nama_Lengkap}" (${d.Unit_Asal || 'SIT Al Qalam'}) berhasil diisikan ke form Langkah 1 & 2.`;
+        }
+      } catch (err) {
+        if (msgEl) {
+          msgEl.className = 'text-[10px] font-bold text-rose-700';
+          msgEl.textContent = err && err.message ? err.message : String(err);
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Tarik Data'; }
+      }
     }
 
     function goToRegStep(stepNum) {
