@@ -789,12 +789,10 @@
       renderWaliPortalScreen();
     }
 
-    async function ensureWaliActiveChildLoaded() {
-      if (!waliState.loggedIn || waliState.mustChangePassword) return;
-      const child = waliState.children[waliState.selectedChildIdx];
-      if (!child || waliState.childDetailsById[child.ID_Siswa] || waliState.loadingChildIds[child.ID_Siswa]) return;
+    async function fetchWaliChildDetail_(child, silentBg) {
+      if (!child || !child.ID_Siswa || waliState.childDetailsById[child.ID_Siswa] || waliState.loadingChildIds[child.ID_Siswa]) return;
       waliState.loadingChildIds[child.ID_Siswa] = true;
-      renderWaliActiveSubPane();
+      if (!silentBg && waliState.loggedIn && !waliState.mustChangePassword) renderWaliActiveSubPane();
       try {
         const d = await callPublicSpmbApi('getWaliChildAcademicAndBilling', [child.ID_Siswa, child.Unit_Sekolah, child.Tingkat_Kelas]);
         if (d && d.success) waliState.childDetailsById[child.ID_Siswa] = d;
@@ -803,6 +801,12 @@
         delete waliState.loadingChildIds[child.ID_Siswa];
         if (waliState.loggedIn && !waliState.mustChangePassword) renderWaliActiveSubPane();
       }
+    }
+
+    async function ensureWaliActiveChildLoaded() {
+      if (!waliState.loggedIn || waliState.mustChangePassword) return;
+      const child = waliState.children[waliState.selectedChildIdx];
+      return fetchWaliChildDetail_(child, false);
     }
 
     function renderWaliPortalScreen() {
@@ -817,6 +821,8 @@
         const metaEl = document.getElementById('waliForceMeta');
         if (metaEl) metaEl.textContent = `Akun ${waliState.familyWa}${names ? ' (' + names + ')' : ''} masih memakai password standar 123456. Buat password baru sebelum masuk.`;
         document.getElementById('waliForceErr')?.classList.add('hidden');
+        const firstChild = (waliState.children || [])[0];
+        if (firstChild) fetchWaliChildDetail_(firstChild, true);
         return;
       }
       if (!showDash) return;
