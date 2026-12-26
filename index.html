@@ -44,19 +44,24 @@
 
   <main class="max-w-lg mx-auto px-3 -mt-7 space-y-3">
     <div
-      class="bg-white rounded-2xl p-1.5 shadow-md border border-slate-200 grid grid-cols-3 gap-1 text-[11px] font-extrabold">
+      class="bg-white rounded-2xl p-1.5 shadow-md border border-slate-200 grid grid-cols-4 gap-1 text-[10.5px] font-extrabold">
+      <button type="button" id="tabBtnProfile" onclick="switchParentTab('PROFILE')"
+        class="py-2.5 px-1.5 rounded-xl bg-emerald-800 text-white shadow flex items-center justify-center gap-1 transition leading-tight">
+        <i data-lucide="school" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>Profile Sekolah</span>
+      </button>
       <button type="button" id="tabBtnDaftar" onclick="switchParentTab('DAFTAR')"
-        class="py-2.5 px-2 rounded-xl bg-emerald-800 text-white shadow flex items-center justify-center gap-1 transition">
+        class="py-2.5 px-1.5 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition leading-tight">
         <i data-lucide="file-plus-2" class="w-3.5 h-3.5 shrink-0"></i>
         <span>Daftar Baru</span>
       </button>
       <button type="button" id="tabBtnBiaya" onclick="switchParentTab('BIAYA')"
-        class="py-2.5 px-2 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition">
+        class="py-2.5 px-1.5 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition leading-tight">
         <i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0"></i>
         <span>Info Biaya</span>
       </button>
       <button type="button" id="tabBtnStatus" onclick="switchParentTab('STATUS')"
-        class="py-2.5 px-2 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition">
+        class="py-2.5 px-1.5 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition leading-tight">
         <i data-lucide="calendar-search" class="w-3.5 h-3.5 shrink-0"></i>
         <span>Cek Status</span>
       </button>
@@ -80,7 +85,17 @@
       </div>
     </div>
 
-    <section id="paneDaftar" class="space-y-3">
+    <section id="paneProfile" class="space-y-3 text-xs">
+      <div id="profileTabContainer" class="space-y-3"></div>
+    </section>
+
+    <div id="profileLightboxModal" onclick="closeProfileLightbox()" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex flex-col items-center justify-center p-4">
+      <button type="button" onclick="closeProfileLightbox()" class="self-end mb-2 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold">&times; Tutup</button>
+      <img id="profileLightboxImg" src="" alt="Foto Sekolah" onclick="event.stopPropagation()" class="max-w-full max-h-[75vh] rounded-2xl shadow-2xl object-contain bg-slate-900">
+      <div id="profileLightboxCap" onclick="event.stopPropagation()" class="mt-2.5 text-center text-xs text-white/90 font-semibold max-w-md"></div>
+    </div>
+
+    <section id="paneDaftar" class="hidden space-y-3">
       <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200">
         <div class="grid grid-cols-3 gap-2 text-center text-[10px] font-bold">
           <div id="stepInd1" class="p-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900">1. Calon
@@ -407,18 +422,281 @@
       return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
     }
 
+    const DEFAULT_SCHOOL_PROFILE_PUBLIC = {
+      heroTag: 'Berdiri Sejak 1996 • Terakreditasi & Berkarakter',
+      heroTitle: 'SIT Al Qalam Depok',
+      heroSubtitle: 'Membina Generasi Rabbani yang Cerdas, Mandiri & Berakhlakul Karimah di Bawah Naungan Yayasan Islam Al Qalam Amanah Ummat',
+      heroPhotoUrl: '',
+      aboutText: 'Sekolah Islam Terpadu (SIT) Al Qalam Depok didirikan pada tahun 1996 (diresmikan tokoh nasional Mohammad Natsir) di bawah naungan Yayasan Islam Al Qalam Amanah Ummat. Mengintegrasikan kurikulum nasional dengan nilai-nilai keislaman terpadu untuk membentuk peserta didik berprestasi akademik sekaligus kokoh dalam akidah, ibadah, tahfidz, dan adab Islami.',
+      vision: 'Menjadi Sekolah Unggulan Kebanggaan Ummat di Kota Depok.',
+      mission: [
+        'Profesionalisme dakwah melalui pendidikan.',
+        'Penyelenggaraan Kegiatan Belajar Mengajar (KBM) yang efektif dan efisien.',
+        'Membangun pola pendidikan yang Islami dan integratif.',
+        'Membina tenaga kependidikan yang Islami, militan, dan berkualitas.',
+        'Membina dan mewujudkan Generasi Rabbani.'
+      ],
+      programs: [
+        { title: 'Kurikulum Integratif', desc: 'Memadukan Kurikulum Nasional dengan penguatan akidah, ibadah harian, dan karakter Islami.', icon: 'book-open' },
+        { title: 'Tahfidz Al-Qur\'an', desc: 'Pembinaan hafalan, tahsin bacaan, dan kecintaan terhadap Al-Qur\'an secara bertahap.', icon: 'book-heart' },
+        { title: 'Pembinaan Adab & Karakter', desc: 'Penanaman adab kepada Allah, orang tua, guru, serta kebiasaan hidup disiplin dan jujur.', icon: 'sparkles' },
+        { title: 'Belajar Aktif & Literasi', desc: 'Pembelajaran interaktif berbasis aktivitas dan proyek guna mengasah nalar kritis anak.', icon: 'lightbulb' },
+        { title: 'Full Day & Ekstrakurikuler', desc: 'Sekolah 5 hari (Senin–Jumat) didukung ragam ekskul seni, olahraga, dan kepemimpinan.', icon: 'trophy' },
+        { title: 'Fasilitas & Program Boarding', desc: 'Didukung masjid, laboratorium, perpustakaan, serta opsi layanan asrama untuk jenjang lanjutan.', icon: 'building-2' }
+      ],
+      units: [
+        {
+          unit: 'SDIT Al Qalam',
+          tagline: 'Sekolah Dasar Islam Terpadu (Kelas 1–6)',
+          desc: 'Membangun fondasi akidah, adab Islami, kemampuan membaca Al-Qur\'an, serta literasi & numerasi dasar dalam suasana belajar yang ramah anak.',
+          highlights: 'Full Day (Senin–Jumat) • Kurikulum Merdeka + Keislaman • Tahfidz & Ekskul',
+          telp: '(021) 7753433'
+        },
+        {
+          unit: 'SMPIT Al Qalam',
+          tagline: 'Sekolah Menengah Pertama Islam Terpadu (Kelas 7–9)',
+          desc: 'Mengembangkan kemandirian remaja Muslim berprestasi akademik, kepemimpinan, literasi digital, serta hafalan Al-Qur\'an dan pembiasaan ibadah.',
+          highlights: 'Pembelajaran Berbasis Proyek • Lab Komputer & IPA • Opsi Program Boarding',
+          telp: '(021) 7755912'
+        }
+      ],
+      photos: [],
+      address: 'Jl. Pemuda No. 41, Kel. Depok, Kec. Pancoran Mas, Kota Depok, Jawa Barat 16431',
+      mapsUrl: 'https://maps.google.com/?q=SIT+Al+Qalam+Jl+Pemuda+No+41+Depok',
+      websiteUrl: 'https://alqalam.sch.id',
+      contactPhone: 'SDIT (021) 7753433 • SMPIT (021) 7755912',
+      contactEmail: 'sditalqalam@gmail.com • smpit.alqalam@gmail.com'
+    };
+
     function switchParentTab(tab) {
-      const target = (tab === 'BIAYA' || tab === 'STATUS') ? tab : 'DAFTAR';
+      const target = (tab === 'DAFTAR' || tab === 'BIAYA' || tab === 'STATUS') ? tab : 'PROFILE';
+      document.getElementById('paneProfile')?.classList.toggle('hidden', target !== 'PROFILE');
       document.getElementById('paneDaftar').classList.toggle('hidden', target !== 'DAFTAR');
       document.getElementById('paneBiaya').classList.toggle('hidden', target !== 'BIAYA');
       document.getElementById('paneStatus').classList.toggle('hidden', target !== 'STATUS');
 
-      const activeCls = 'py-2.5 px-2 rounded-xl bg-emerald-800 text-white shadow flex items-center justify-center gap-1 transition';
-      const idleCls = 'py-2.5 px-2 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition';
+      const activeCls = 'py-2.5 px-1.5 rounded-xl bg-emerald-800 text-white shadow flex items-center justify-center gap-1 transition leading-tight';
+      const idleCls = 'py-2.5 px-1.5 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition leading-tight';
+      const btnProf = document.getElementById('tabBtnProfile');
+      if (btnProf) btnProf.className = target === 'PROFILE' ? activeCls : idleCls;
       document.getElementById('tabBtnDaftar').className = target === 'DAFTAR' ? activeCls : idleCls;
       document.getElementById('tabBtnBiaya').className = target === 'BIAYA' ? activeCls : idleCls;
       document.getElementById('tabBtnStatus').className = target === 'STATUS' ? activeCls : idleCls;
       if (target === 'BIAYA') renderBiayaTabView();
+      if (target === 'PROFILE') renderProfileTabView();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function openProfileLightbox(idx) {
+      const prof = (parentState.schoolProfile && typeof parentState.schoolProfile === 'object') ? parentState.schoolProfile : DEFAULT_SCHOOL_PROFILE_PUBLIC;
+      const photos = Array.isArray(prof.photos) ? prof.photos : [];
+      const ph = photos[idx];
+      if (!ph || !ph.url) return;
+      document.getElementById('profileLightboxImg').src = ph.url;
+      document.getElementById('profileLightboxCap').textContent = ph.caption || '';
+      document.getElementById('profileLightboxModal').classList.remove('hidden');
+    }
+
+    function closeProfileLightbox() {
+      document.getElementById('profileLightboxModal')?.classList.add('hidden');
+    }
+
+    function jumpProfileUnitToDaftar(unitName) {
+      const uSel = document.getElementById('regUnit');
+      if (uSel && unitName) {
+        const match = Array.from(uSel.options).find(o => o.value.toLowerCase() === String(unitName).toLowerCase() || o.value.toLowerCase().includes(String(unitName).toLowerCase()));
+        if (match) uSel.value = match.value;
+      }
+      onParentUnitChange();
+      switchParentTab('DAFTAR');
+      goToRegStep(1);
+    }
+
+    function jumpProfileUnitToBiaya(unitName) {
+      const units = getUnitsWithPublishedRates();
+      const match = units.find(u => u.toLowerCase() === String(unitName).toLowerCase() || u.toLowerCase().includes(String(unitName).toLowerCase()));
+      if (match) biayaSelectedUnit = match;
+      switchParentTab('BIAYA');
+    }
+
+    function renderProfileTabView() {
+      const box = document.getElementById('profileTabContainer');
+      if (!box) return;
+      const prof = Object.assign({}, DEFAULT_SCHOOL_PROFILE_PUBLIC, parentState.schoolProfile || {});
+      const ta = parentState.targetTA || '2027/2028';
+      const photos = Array.isArray(prof.photos) ? prof.photos.filter(ph => ph && ph.url) : [];
+      const programs = Array.isArray(prof.programs) ? prof.programs : [];
+      const units = Array.isArray(prof.units) ? prof.units : [];
+      const missions = Array.isArray(prof.mission) ? prof.mission : [];
+      const hasWa = Boolean(parentState.linkWaPanitia);
+      const waHref = hasWa ? ('https://wa.me/' + String(parentState.linkWaPanitia).replace(/\D/g, '')) : '#';
+
+      const heroBgHtml = prof.heroPhotoUrl
+        ? `<img src="${escHtml(prof.heroPhotoUrl)}" alt="${escHtml(prof.heroTitle)}" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-emerald-950 via-emerald-950/75 to-emerald-950/35"></div>`
+        : `<div class="absolute inset-0 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-800"></div><div class="pointer-events-none absolute -top-10 -right-10 w-44 h-44 rounded-full bg-amber-400/15 blur-2xl"></div><div class="pointer-events-none absolute -bottom-10 -left-10 w-40 h-40 rounded-full bg-emerald-400/15 blur-2xl"></div>`;
+
+      const galleryHtml = photos.length ? `
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-emerald-950 flex items-center gap-1.5">
+              <i data-lucide="images" class="w-4 h-4 text-emerald-700"></i>
+              <span>Galeri Sekolah &amp; Kegiatan</span>
+            </h3>
+            <span class="text-[10px] font-bold text-slate-400">Geser &bull; Ketuk foto</span>
+          </div>
+          <div class="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1">
+            ${photos.map((ph, idx) => `
+              <button type="button" onclick="openProfileLightbox(${idx})" class="snap-start shrink-0 w-56 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 text-left group hover:border-emerald-400 transition">
+                <div class="h-32 w-full bg-slate-200 overflow-hidden">
+                  <img src="${escHtml(ph.url)}" alt="${escHtml(ph.caption || 'Foto SIT Al Qalam')}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                </div>
+                ${ph.caption ? `<div class="p-2 text-[11px] font-semibold text-slate-700 line-clamp-2">${escHtml(ph.caption)}</div>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const programsHtml = programs.length ? `
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+          <h3 class="font-extrabold text-sm text-emerald-950 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+            <span>Program Unggulan</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${programs.map(p => `
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <div class="flex items-center gap-1.5 font-extrabold text-emerald-950">
+                  <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                    <i data-lucide="${escHtml(p.icon || 'sparkles')}" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <span class="text-[11.5px]">${escHtml(p.title)}</span>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">${escHtml(p.desc)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const unitsHtml = units.length ? `
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+          <h3 class="font-extrabold text-sm text-emerald-950 flex items-center gap-1.5">
+            <i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-700"></i>
+            <span>Jenjang Pendidikan SIT Al Qalam</span>
+          </h3>
+          <div class="space-y-2.5">
+            ${units.map(u => `
+              <div class="p-3.5 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 to-white space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-extrabold text-sm text-emerald-950">${escHtml(u.unit)}</div>
+                    ${u.tagline ? `<div class="text-[11px] font-bold text-emerald-700">${escHtml(u.tagline)}</div>` : ''}
+                  </div>
+                  ${u.telp ? `<span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[10px] font-mono font-bold text-slate-600 shrink-0">${escHtml(u.telp)}</span>` : ''}
+                </div>
+                ${u.desc ? `<p class="text-[11px] text-slate-600 leading-relaxed">${escHtml(u.desc)}</p>` : ''}
+                ${u.highlights ? `<div class="text-[10.5px] font-bold text-teal-900 bg-teal-50 border border-teal-200/80 rounded-xl px-2.5 py-1.5">${escHtml(u.highlights)}</div>` : ''}
+                <div class="flex gap-2 pt-0.5">
+                  <button type="button" onclick="jumpProfileUnitToDaftar('${escHtml(u.unit)}')" class="flex-1 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold text-[11px] flex items-center justify-center gap-1">
+                    <span>Daftar ${escHtml(u.unit)}</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="jumpProfileUnitToBiaya('${escHtml(u.unit)}')" class="px-3 py-2 rounded-xl bg-white hover:bg-amber-50 border border-slate-300 text-slate-800 font-bold text-[11px]">
+                    Cek Biaya
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      box.innerHTML = `
+        <div class="relative rounded-3xl overflow-hidden shadow-md border border-emerald-900/20 text-white min-h-[210px] flex flex-col justify-end p-5">
+          ${heroBgHtml}
+          <div class="relative space-y-2">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400 text-emerald-950 text-[10px] font-black shadow-sm">
+              <span>${escHtml(prof.heroTag || 'SPMB TA ' + ta)}</span>
+            </div>
+            <h2 class="text-xl font-extrabold leading-tight tracking-tight">${escHtml(prof.heroTitle || 'SIT Al Qalam Depok')}</h2>
+            <p class="text-[11.5px] text-emerald-50/95 leading-relaxed">${escHtml(prof.heroSubtitle || '')}</p>
+            <div class="pt-1 flex flex-wrap gap-2">
+              <button type="button" onclick="switchParentTab('DAFTAR')" class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-xs shadow-lg flex items-center gap-1.5">
+                <span>Daftar Sekarang (TA ${escHtml(ta)})</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="switchParentTab('BIAYA')" class="px-3.5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white font-bold text-xs">
+                Info Biaya
+              </button>
+            </div>
+          </div>
+        </div>
+
+        ${galleryHtml}
+
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="font-extrabold text-sm text-emerald-950 flex items-center gap-1.5">
+            <i data-lucide="landmark" class="w-4 h-4 text-emerald-700"></i>
+            <span>Tentang SIT Al Qalam</span>
+          </h3>
+          <p class="text-[11.5px] text-slate-600 leading-relaxed">${escHtml(prof.aboutText || '')}</p>
+          ${prof.vision ? `
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-0.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Visi Sekolah</div>
+              <div class="font-extrabold text-emerald-950 text-xs">&ldquo;${escHtml(prof.vision)}&rdquo;</div>
+            </div>
+          ` : ''}
+          ${missions.length ? `
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Misi Pendidikan</div>
+              <div class="space-y-1">
+                ${missions.map((m, i) => `
+                  <div class="flex items-start gap-2 text-[11px] text-slate-700">
+                    <span class="w-4 h-4 rounded-full bg-emerald-800 text-white text-[9px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <span>${escHtml(m)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        ${programsHtml}
+        ${unitsHtml}
+
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="font-extrabold text-sm text-emerald-950 flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-4 h-4 text-emerald-700"></i>
+            <span>Lokasi &amp; Informasi Kontak</span>
+          </h3>
+          <div class="space-y-1.5 text-[11px] text-slate-600">
+            ${prof.address ? `<div><strong class="text-slate-800">Alamat:</strong> ${escHtml(prof.address)}</div>` : ''}
+            ${prof.contactPhone ? `<div><strong class="text-slate-800">Telepon:</strong> ${escHtml(prof.contactPhone)}</div>` : ''}
+            ${prof.contactEmail ? `<div><strong class="text-slate-800">Email:</strong> ${escHtml(prof.contactEmail)}</div>` : ''}
+            ${prof.websiteUrl ? `<div><strong class="text-slate-800">Website:</strong> <a href="${escHtml(prof.websiteUrl)}" target="_blank" class="text-emerald-700 font-bold underline">${escHtml(prof.websiteUrl)}</a></div>` : ''}
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            ${prof.mapsUrl ? `
+              <a href="${escHtml(prof.mapsUrl)}" target="_blank" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="map" class="w-4 h-4 text-emerald-700"></i>
+                <span>Google Maps</span>
+              </a>
+            ` : '<div></div>'}
+            ${hasWa ? `
+              <a href="${escHtml(waHref)}" target="_blank" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="message-circle" class="w-4 h-4 text-emerald-700"></i>
+                <span>Chat Panitia</span>
+              </a>
+            ` : `<button type="button" onclick="switchParentTab('STATUS')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">Cek Status</button>`}
+          </div>
+          <button type="button" onclick="switchParentTab('DAFTAR')" class="w-full py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold text-xs shadow flex items-center justify-center gap-1.5">
+            <span>Mulai Pendaftaran Online Sekarang</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function formatYayasanTwoLinesHtml(name) {
@@ -451,6 +729,7 @@
       if (prevUnit && units.includes(prevUnit)) uSel.value = prevUnit;
       onParentUnitChange();
       renderBiayaTabView();
+      renderProfileTabView();
     }
 
     async function loadPublicConfig() {
@@ -1001,6 +1280,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       if (typeof lucide !== 'undefined') lucide.createIcons();
+      switchParentTab('PROFILE');
       loadPublicConfig();
     });
   </script>
