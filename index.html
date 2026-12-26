@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -38,15 +38,9 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="hdrWaliBtn" type="button" onclick="switchParentTab('WALI')"
-          class="px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-[10.5px] font-extrabold flex items-center gap-1 shadow">
-          <i data-lucide="user-circle-2" class="w-3.5 h-3.5"></i>
-          <span>Portal Wali</span>
-        </button>
-        <button id="btnInstallPwa" type="button" onclick="installSpmbPwaApp()"
-          class="hidden px-2.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-extrabold items-center gap-1 shadow">
-          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-          <span>Pasang</span>
+        <button id="btnInstallPwa" type="button" onclick="installSpmbPwaApp()" title="Pasang Aplikasi di HP" aria-label="Pasang Aplikasi di HP"
+          class="hidden w-9 h-9 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white items-center justify-center shadow shrink-0">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
         </button>
         <a id="hdrWaBtn" href="#" target="_blank"
           class="hidden px-3 py-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-600/50 text-[11px] font-bold items-center gap-1.5 shrink-0">
@@ -445,19 +439,39 @@
             <input id="waliWaInput" type="tel" required placeholder="Contoh: 081234567890" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Password / Tanggal Lahir Anak (Login Pertama) *</label>
-            <div class="flex items-center gap-1.5">
-              <div class="relative flex-1">
-                <input id="waliSecretInput" type="password" required placeholder="Password atau YYYY-MM-DD (Tgl Lahir)" class="w-full border border-slate-300 rounded-xl pl-3.5 pr-9 py-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
-                <button type="button" onclick="toggleWaliSecretVis()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" title="Lihat">
-                  <i data-lucide="eye" class="w-4 h-4"></i>
-                </button>
-              </div>
-              <input id="waliDobPickerHelper" type="date" title="Pilih Tanggal Lahir Anak" onchange="if(this.value)document.getElementById('waliSecretInput').value=this.value" class="border border-emerald-300 bg-emerald-50 rounded-xl px-2 py-2.5 text-[11px] font-bold text-emerald-900 w-32 shrink-0">
+            <label class="block font-bold text-slate-700 mb-1">Password *</label>
+            <div class="relative">
+              <input id="waliSecretInput" type="password" required placeholder="Masukkan password (awal: 123456)" class="w-full border border-slate-300 rounded-xl pl-3.5 pr-9 py-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <button type="button" onclick="toggleWaliSecretVis()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" title="Lihat">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
             </div>
-            <div class="text-[10px] text-slate-500 mt-1">Pertama masuk? Pilih <strong>Tanggal Lahir salah satu anak</strong> lewat pemilih tanggal di kanan, lalu ganti ke Password pilihan Anda setelah masuk.</div>
+            <div class="text-[10px] text-slate-500 mt-1">Pertama kali masuk? Gunakan No. WA orang tua terdaftar dan password standar <strong>123456</strong> (wajib diganti setelah login).</div>
           </div>
           <button id="btnWaliLogin" type="submit" class="w-full py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold shadow">Masuk ke Portal Wali Murid &rarr;</button>
+        </form>
+      </div>
+
+      <div id="waliForcePwdBox" class="hidden bg-white rounded-3xl p-5 shadow-sm border-2 border-amber-300 space-y-3.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold uppercase">Keamanan Akun • Wajib Ganti Password</span>
+            <h2 class="text-base font-extrabold text-slate-900 mt-1">Buat Password Pribadi</h2>
+            <p id="waliForceMeta" class="text-[11px] text-slate-600 mt-0.5">Akun Anda masih menggunakan password standar <strong>123456</strong>.</p>
+          </div>
+          <button type="button" onclick="logoutWaliPortal()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10px] shrink-0">Keluar</button>
+        </div>
+        <div id="waliForceErr" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold"></div>
+        <form onsubmit="submitWaliForcePwd(event)" class="space-y-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Password Baru (min. 5 karakter, bukan 123456) *</label>
+            <input id="wForceNew" type="password" required minlength="5" placeholder="Masukkan password pribadi baru" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Ulangi Password Baru *</label>
+            <input id="wForceNew2" type="password" required minlength="5" placeholder="Ketik ulang password baru" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <button id="btnSaveForcePwd" type="submit" class="w-full py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold shadow">Simpan Password &amp; Buka Portal &rarr;</button>
         </form>
       </div>
 
@@ -477,10 +491,6 @@
           <div id="waliChildSwitcherWrap" class="hidden pt-1 border-t border-slate-100">
             <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Pilih Putra / Putri Anda</label>
             <select id="waliChildSelect" onchange="onWaliChildChanged()" class="w-full border border-emerald-300 rounded-xl px-3 py-2 bg-emerald-50/70 font-extrabold text-emerald-950"></select>
-          </div>
-          <div id="waliPwdHintBanner" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 flex items-center justify-between gap-2">
-            <span>Anda masih login dengan Tanggal Lahir anak. Disarankan buat Password khusus keluarga.</span>
-            <button type="button" onclick="openWaliChangePwdModal()" class="px-2.5 py-1 rounded-lg bg-amber-400 text-emerald-950 font-extrabold shrink-0">Buat Password</button>
           </div>
         </div>
 
@@ -504,8 +514,8 @@
             <button type="button" onclick="document.getElementById('waliPwdModal').classList.add('hidden')">&times;</button>
           </div>
           <div class="p-5 space-y-3">
-            <div><label class="block font-bold mb-1">Password Lama / Tanggal Lahir Anak (YYYY-MM-DD)</label><input id="wPwdOld" type="password" required class="w-full border rounded-xl px-3 py-2 font-bold"></div>
-            <div><label class="block font-bold mb-1">Password Baru (min. 5 karakter)</label><input id="wPwdNew" type="password" required minlength="5" class="w-full border rounded-xl px-3 py-2 font-bold"></div>
+            <div><label class="block font-bold mb-1">Password Lama</label><input id="wPwdOld" type="password" required placeholder="Masukkan password saat ini" class="w-full border rounded-xl px-3 py-2 font-bold"></div>
+            <div><label class="block font-bold mb-1">Password Baru (min. 5 karakter, bukan 123456)</label><input id="wPwdNew" type="password" required minlength="5" class="w-full border rounded-xl px-3 py-2 font-bold"></div>
             <div><label class="block font-bold mb-1">Ulangi Password Baru</label><input id="wPwdNew2" type="password" required minlength="5" class="w-full border rounded-xl px-3 py-2 font-bold"></div>
           </div>
           <div class="px-5 py-3 bg-slate-50 border-t flex justify-end gap-2">
@@ -670,12 +680,14 @@
     let waliState = {
       loggedIn: false,
       familyWa: '',
+      lastLoginSecret: '',
       hasCustomPassword: false,
       mustChangePassword: false,
       children: [],
       announcements: [],
       selectedChildIdx: 0,
       childDetailsById: {},
+      loadingChildIds: {},
       subTab: 'BERANDA'
     };
 
@@ -691,21 +703,20 @@
       const errBox = document.getElementById('waliLoginErr');
       const btn = document.getElementById('btnWaliLogin');
       errBox.classList.add('hidden');
-      btn.disabled = true; btn.textContent = 'Memeriksa Data...';
+      btn.disabled = true; btn.textContent = 'Memeriksa Akun...';
       try {
         const res = await callPublicSpmbApi('loginWaliMuridPortal', [wa, sec]);
         if (!res || !res.success) throw new Error((res && res.error) || 'Login gagal.');
         waliState.loggedIn = true;
         waliState.familyWa = res.familyWa || wa;
+        waliState.lastLoginSecret = sec;
         waliState.hasCustomPassword = !!res.hasCustomPassword;
         waliState.mustChangePassword = !!res.mustChangePassword;
         waliState.children = res.children || [];
         waliState.announcements = res.announcements || [];
         waliState.selectedChildIdx = 0;
         waliState.childDetailsById = {};
-        if (waliState.children[0] && res.activeChildData) {
-          waliState.childDetailsById[waliState.children[0].ID_Siswa] = res.activeChildData;
-        }
+        waliState.loadingChildIds = {};
         renderWaliPortalScreen();
       } catch (err) {
         errBox.textContent = err && err.message ? err.message : String(err);
@@ -717,16 +728,46 @@
 
     function logoutWaliPortal() {
       waliState.loggedIn = false;
+      waliState.lastLoginSecret = '';
       waliState.children = [];
       waliState.childDetailsById = {};
+      waliState.loadingChildIds = {};
       document.getElementById('waliSecretInput').value = '';
+      document.getElementById('wForceNew').value = '';
+      document.getElementById('wForceNew2').value = '';
       renderWaliPortalScreen();
     }
 
+    async function ensureWaliActiveChildLoaded() {
+      if (!waliState.loggedIn || waliState.mustChangePassword) return;
+      const child = waliState.children[waliState.selectedChildIdx];
+      if (!child || waliState.childDetailsById[child.ID_Siswa] || waliState.loadingChildIds[child.ID_Siswa]) return;
+      waliState.loadingChildIds[child.ID_Siswa] = true;
+      renderWaliActiveSubPane();
+      try {
+        const d = await callPublicSpmbApi('getWaliChildAcademicAndBilling', [child.ID_Siswa, child.Unit_Sekolah, child.Tingkat_Kelas]);
+        if (d && d.success) waliState.childDetailsById[child.ID_Siswa] = d;
+      } catch (e) {
+      } finally {
+        delete waliState.loadingChildIds[child.ID_Siswa];
+        if (waliState.loggedIn && !waliState.mustChangePassword) renderWaliActiveSubPane();
+      }
+    }
+
     function renderWaliPortalScreen() {
+      const needForce = waliState.loggedIn && waliState.mustChangePassword;
+      const showDash = waliState.loggedIn && !waliState.mustChangePassword;
       document.getElementById('waliLoginBox')?.classList.toggle('hidden', waliState.loggedIn);
-      document.getElementById('waliDashBox')?.classList.toggle('hidden', !waliState.loggedIn);
-      if (!waliState.loggedIn) return;
+      document.getElementById('waliForcePwdBox')?.classList.toggle('hidden', !needForce);
+      document.getElementById('waliDashBox')?.classList.toggle('hidden', !showDash);
+      if (needForce) {
+        const names = (waliState.children || []).map(c => c.Nama_Lengkap).filter(Boolean).join(', ');
+        const metaEl = document.getElementById('waliForceMeta');
+        if (metaEl) metaEl.textContent = `Akun ${waliState.familyWa}${names ? ' (' + names + ')' : ''} masih memakai password standar 123456. Buat password baru sebelum masuk.`;
+        document.getElementById('waliForceErr')?.classList.add('hidden');
+        return;
+      }
+      if (!showDash) return;
 
       const sel = document.getElementById('waliChildSelect');
       const wrap = document.getElementById('waliChildSwitcherWrap');
@@ -739,19 +780,12 @@
       const child = waliState.children[waliState.selectedChildIdx] || {};
       document.getElementById('waliActiveName').textContent = child.Nama_Lengkap || '-';
       document.getElementById('waliActiveMeta').textContent = `NIS ${child.NIS || '-'} • ${child.Unit_Sekolah || '-'} • ${child.Tingkat_Kelas || '-'} ${child.Rombel || ''}`;
-      document.getElementById('waliPwdHintBanner')?.classList.toggle('hidden', !waliState.mustChangePassword);
       switchWaliSubTab(waliState.subTab || 'BERANDA');
+      ensureWaliActiveChildLoaded();
     }
 
-    async function onWaliChildChanged() {
+    function onWaliChildChanged() {
       waliState.selectedChildIdx = Number(document.getElementById('waliChildSelect')?.value || 0);
-      const child = waliState.children[waliState.selectedChildIdx];
-      if (child && !waliState.childDetailsById[child.ID_Siswa]) {
-        try {
-          const d = await callPublicSpmbApi('getWaliChildAcademicAndBilling', [child.ID_Siswa, child.Unit_Sekolah, child.Tingkat_Kelas]);
-          if (d && d.success) waliState.childDetailsById[child.ID_Siswa] = d;
-        } catch (e) {}
-      }
       renderWaliPortalScreen();
     }
 
@@ -780,21 +814,22 @@
 
     function renderWaliActiveSubPane() {
       const child = waliState.children[waliState.selectedChildIdx] || {};
-      const detail = waliState.childDetailsById[child.ID_Siswa] || { billing: { summary: {}, invoices: [], payments: [] }, cbt: { exams: [] } };
-      const bil = detail.billing || { summary: {}, invoices: [], payments: [] };
+      const detail = waliState.childDetailsById[child.ID_Siswa];
+      const isLoading = !detail && !!waliState.loadingChildIds[child.ID_Siswa];
+      const bil = (detail && detail.billing) || { summary: {}, invoices: [], payments: [] };
       const sum = bil.summary || {};
-      const exams = (detail.cbt && detail.cbt.exams) || [];
+      const exams = (detail && detail.cbt && detail.cbt.exams) || [];
 
       const anns = (waliState.announcements || []).filter(a => matchAnnForChild_(a, child));
       document.getElementById('waliSubPaneBERANDA').innerHTML = `
         <div class="grid grid-cols-2 gap-2.5">
           <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm cursor-pointer" onclick="switchWaliSubTab('TAGIHAN')">
             <div class="text-[10px] font-bold text-slate-500">Sisa Tagihan POS</div>
-            <div class="text-sm font-extrabold ${(sum.totalSisa || 0) > 0 ? 'text-rose-700' : 'text-emerald-700'} mt-0.5">${formatRp(sum.totalSisa || 0)}</div>
+            <div class="text-sm font-extrabold ${isLoading ? 'text-slate-400 animate-pulse' : ((sum.totalSisa || 0) > 0 ? 'text-rose-700' : 'text-emerald-700')} mt-0.5">${isLoading ? 'Memuat...' : formatRp(sum.totalSisa || 0)}</div>
           </div>
           <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm cursor-pointer" onclick="switchWaliSubTab('NILAI')">
             <div class="text-[10px] font-bold text-slate-500">Ujian CBT Tercatat</div>
-            <div class="text-sm font-extrabold text-teal-800 mt-0.5">${exams.length} Paket</div>
+            <div class="text-sm font-extrabold ${isLoading ? 'text-slate-400 animate-pulse' : 'text-teal-800'} mt-0.5">${isLoading ? 'Memuat...' : (exams.length + ' Paket')}</div>
           </div>
         </div>
         <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2.5">
@@ -815,7 +850,9 @@
 
       const waKasir = String(bil.waKasir || parentState.linkWaPanitia || '').replace(/\D/g, '');
       const waConfirmMsg = encodeURIComponent(`Assalamu'alaikum Kasir Al Qalam, saya wali dari ${child.Nama_Lengkap} (NIS: ${child.NIS}, ${child.Unit_Sekolah} ${child.Tingkat_Kelas}) ingin mengonfirmasi pembayaran tagihan POS.`);
-      document.getElementById('waliSubPaneTAGIHAN').innerHTML = `
+      document.getElementById('waliSubPaneTAGIHAN').innerHTML = isLoading ? `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm text-center text-slate-500 font-bold animate-pulse">Memuat rincian tagihan &amp; riwayat bayar POS...</div>
+      ` : `
         <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2.5">
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="p-2.5 rounded-xl bg-slate-50"><div class="text-[10px] text-slate-500">Total Tagihan</div><div class="font-extrabold">${formatRp(sum.totalNetto || 0)}</div></div>
@@ -845,7 +882,9 @@
         </div>
       `;
 
-      document.getElementById('waliSubPaneNILAI').innerHTML = `
+      document.getElementById('waliSubPaneNILAI').innerHTML = isLoading ? `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm text-center text-slate-500 font-bold animate-pulse">Memuat daftar nilai &amp; ujian CBT...</div>
+      ` : `
         <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2.5">
           <h4 class="font-extrabold text-slate-900">Hasil Ujian CBT Ananda</h4>
           ${exams.length ? exams.map(ex => `
@@ -894,11 +933,40 @@
       document.getElementById('waliPwdModal')?.classList.remove('hidden');
     }
 
+    async function submitWaliForcePwd(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('waliForceErr');
+      const np = document.getElementById('wForceNew').value.trim();
+      const np2 = document.getElementById('wForceNew2').value.trim();
+      errBox?.classList.add('hidden');
+      if (np.length < 5) { errBox.textContent = 'Password baru minimal 5 karakter.'; errBox.classList.remove('hidden'); return; }
+      if (np === '123456') { errBox.textContent = 'Password baru tidak boleh sama dengan 123456.'; errBox.classList.remove('hidden'); return; }
+      if (np !== np2) { errBox.textContent = 'Konfirmasi password baru tidak sama.'; errBox.classList.remove('hidden'); return; }
+      const btn = document.getElementById('btnSaveForcePwd');
+      btn.disabled = true; btn.textContent = 'Menyimpan Password...';
+      try {
+        const res = await callPublicSpmbApi('changeWaliMuridPasswordPortal', [waliState.familyWa, waliState.lastLoginSecret || '123456', np]);
+        if (!res || !res.success) throw new Error((res && res.error) || 'Gagal mengganti password.');
+        waliState.hasCustomPassword = true;
+        waliState.mustChangePassword = false;
+        waliState.lastLoginSecret = '';
+        document.getElementById('wForceNew').value = '';
+        document.getElementById('wForceNew2').value = '';
+        renderWaliPortalScreen();
+      } catch (err) {
+        errBox.textContent = err && err.message ? err.message : String(err);
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Simpan Password & Buka Portal →';
+      }
+    }
+
     async function submitWaliChangePwd(e) {
       e.preventDefault();
       const oldS = document.getElementById('wPwdOld').value.trim();
       const np = document.getElementById('wPwdNew').value.trim();
       const np2 = document.getElementById('wPwdNew2').value.trim();
+      if (np === '123456') { alert('Password baru tidak boleh sama dengan 123456.'); return; }
       if (np !== np2) { alert('Konfirmasi password baru tidak sama.'); return; }
       const btn = document.getElementById('btnSaveWaliPwd');
       btn.disabled = true;
