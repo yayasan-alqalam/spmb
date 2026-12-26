@@ -38,8 +38,13 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="hdrWaliBtn" type="button" onclick="switchParentTab('WALI')"
+          class="px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-[10.5px] font-extrabold flex items-center gap-1 shadow">
+          <i data-lucide="user-circle-2" class="w-3.5 h-3.5"></i>
+          <span>Portal Wali</span>
+        </button>
         <button id="btnInstallPwa" type="button" onclick="installSpmbPwaApp()"
-          class="hidden px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-[10px] font-extrabold items-center gap-1 shadow">
+          class="hidden px-2.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-extrabold items-center gap-1 shadow">
           <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
           <span>Pasang</span>
         </button>
@@ -53,27 +58,32 @@
   </header>
 
   <main class="max-w-lg mx-auto px-3 -mt-7 space-y-3">
-    <div
-      class="bg-white rounded-2xl p-1.5 shadow-md border border-slate-200 grid grid-cols-4 gap-1 text-[10.5px] font-extrabold">
+    <div id="spmbTopNavBar"
+      class="bg-white rounded-2xl p-1.5 shadow-md border border-slate-200 grid grid-cols-5 gap-1 text-[10px] font-extrabold">
       <button type="button" id="tabBtnProfile" onclick="switchParentTab('PROFILE')"
-        class="py-2.5 px-1.5 rounded-xl bg-emerald-800 text-white shadow flex items-center justify-center gap-1 transition leading-tight">
+        class="py-2.5 px-1 rounded-xl bg-emerald-800 text-white shadow flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition leading-tight text-center">
         <i data-lucide="school" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>Profile Sekolah</span>
+        <span>Profile</span>
       </button>
       <button type="button" id="tabBtnDaftar" onclick="switchParentTab('DAFTAR')"
-        class="py-2.5 px-1.5 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition leading-tight">
+        class="py-2.5 px-1 rounded-xl text-slate-600 hover:bg-slate-50 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition leading-tight text-center">
         <i data-lucide="file-plus-2" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>Daftar Baru</span>
+        <span>Daftar</span>
       </button>
       <button type="button" id="tabBtnBiaya" onclick="switchParentTab('BIAYA')"
-        class="py-2.5 px-1.5 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition leading-tight">
+        class="py-2.5 px-1 rounded-xl text-slate-600 hover:bg-slate-50 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition leading-tight text-center">
         <i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>Info Biaya</span>
+        <span>Biaya</span>
       </button>
       <button type="button" id="tabBtnStatus" onclick="switchParentTab('STATUS')"
-        class="py-2.5 px-1.5 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition leading-tight">
+        class="py-2.5 px-1 rounded-xl text-slate-600 hover:bg-slate-50 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition leading-tight text-center">
         <i data-lucide="calendar-search" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>Cek Status</span>
+        <span>Cek SPMB</span>
+      </button>
+      <button type="button" id="tabBtnWali" onclick="switchParentTab('WALI')"
+        class="py-2.5 px-1 rounded-xl text-amber-800 bg-amber-50 hover:bg-amber-100 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition leading-tight text-center">
+        <i data-lucide="user-circle-2" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>Wali Murid</span>
       </button>
     </div>
 
@@ -419,6 +429,92 @@
         </button>
       </div>
     </section>
+
+    <!-- PANE 5: PORTAL WALI MURID SISWA AKTIF -->
+    <section id="paneWali" class="hidden space-y-3 text-xs">
+      <div id="waliLoginBox" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3.5">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Akses Khusus Orang Tua Siswa Aktif</div>
+          <h2 class="text-base font-extrabold text-slate-900">Login Portal Wali Murid</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">Pantau tagihan &amp; riwayat bayar POS, nilai CBT, pengumuman sekolah/kelas, tahfidz, dan info rapor ananda.</p>
+        </div>
+        <div id="waliLoginErr" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold"></div>
+        <form onsubmit="handleWaliPortalLogin(event)" class="space-y-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Nomor WhatsApp Orang Tua *</label>
+            <input id="waliWaInput" type="tel" required placeholder="Contoh: 081234567890" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Password / Tanggal Lahir Anak (Login Pertama) *</label>
+            <div class="flex items-center gap-1.5">
+              <div class="relative flex-1">
+                <input id="waliSecretInput" type="password" required placeholder="Password atau YYYY-MM-DD (Tgl Lahir)" class="w-full border border-slate-300 rounded-xl pl-3.5 pr-9 py-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <button type="button" onclick="toggleWaliSecretVis()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" title="Lihat">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <input id="waliDobPickerHelper" type="date" title="Pilih Tanggal Lahir Anak" onchange="if(this.value)document.getElementById('waliSecretInput').value=this.value" class="border border-emerald-300 bg-emerald-50 rounded-xl px-2 py-2.5 text-[11px] font-bold text-emerald-900 w-32 shrink-0">
+            </div>
+            <div class="text-[10px] text-slate-500 mt-1">Pertama masuk? Pilih <strong>Tanggal Lahir salah satu anak</strong> lewat pemilih tanggal di kanan, lalu ganti ke Password pilihan Anda setelah masuk.</div>
+          </div>
+          <button id="btnWaliLogin" type="submit" class="w-full py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold shadow">Masuk ke Portal Wali Murid &rarr;</button>
+        </form>
+      </div>
+
+      <div id="waliDashBox" class="hidden space-y-3">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase text-emerald-700">Wali Murid Terverifikasi</div>
+              <div id="waliActiveName" class="text-sm font-extrabold text-slate-900">-</div>
+              <div id="waliActiveMeta" class="text-[11px] text-slate-500">-</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openWaliChangePwdModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-[10px]">Ganti Password</button>
+              <button type="button" onclick="logoutWaliPortal()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10px]">Keluar</button>
+            </div>
+          </div>
+          <div id="waliChildSwitcherWrap" class="hidden pt-1 border-t border-slate-100">
+            <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Pilih Putra / Putri Anda</label>
+            <select id="waliChildSelect" onchange="onWaliChildChanged()" class="w-full border border-emerald-300 rounded-xl px-3 py-2 bg-emerald-50/70 font-extrabold text-emerald-950"></select>
+          </div>
+          <div id="waliPwdHintBanner" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 flex items-center justify-between gap-2">
+            <span>Anda masih login dengan Tanggal Lahir anak. Disarankan buat Password khusus keluarga.</span>
+            <button type="button" onclick="openWaliChangePwdModal()" class="px-2.5 py-1 rounded-lg bg-amber-400 text-emerald-950 font-extrabold shrink-0">Buat Password</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-1 shadow-sm border border-slate-200 grid grid-cols-4 gap-1 text-[10px] font-extrabold">
+          <button type="button" id="wSubBtnBERANDA" onclick="switchWaliSubTab('BERANDA')" class="py-2 rounded-xl bg-emerald-800 text-white">Pengumuman</button>
+          <button type="button" id="wSubBtnTAGIHAN" onclick="switchWaliSubTab('TAGIHAN')" class="py-2 rounded-xl text-slate-600 hover:bg-slate-50">Tagihan POS</button>
+          <button type="button" id="wSubBtnNILAI" onclick="switchWaliSubTab('NILAI')" class="py-2 rounded-xl text-slate-600 hover:bg-slate-50">Nilai CBT</button>
+          <button type="button" id="wSubBtnAKADEMIK" onclick="switchWaliSubTab('AKADEMIK')" class="py-2 rounded-xl text-slate-600 hover:bg-slate-50">Profil &amp; Rapor</button>
+        </div>
+
+        <div id="waliSubPaneBERANDA" class="space-y-2.5"></div>
+        <div id="waliSubPaneTAGIHAN" class="hidden space-y-2.5"></div>
+        <div id="waliSubPaneNILAI" class="hidden space-y-2.5"></div>
+        <div id="waliSubPaneAKADEMIK" class="hidden space-y-2.5"></div>
+      </div>
+
+      <div id="waliPwdModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3">
+        <form onsubmit="submitWaliChangePwd(event)" class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden text-xs">
+          <div class="bg-emerald-950 text-white px-5 py-3.5 flex items-center justify-between">
+            <h3 class="font-extrabold text-sm">Ganti Password Portal Wali Murid</h3>
+            <button type="button" onclick="document.getElementById('waliPwdModal').classList.add('hidden')">&times;</button>
+          </div>
+          <div class="p-5 space-y-3">
+            <div><label class="block font-bold mb-1">Password Lama / Tanggal Lahir Anak (YYYY-MM-DD)</label><input id="wPwdOld" type="password" required class="w-full border rounded-xl px-3 py-2 font-bold"></div>
+            <div><label class="block font-bold mb-1">Password Baru (min. 5 karakter)</label><input id="wPwdNew" type="password" required minlength="5" class="w-full border rounded-xl px-3 py-2 font-bold"></div>
+            <div><label class="block font-bold mb-1">Ulangi Password Baru</label><input id="wPwdNew2" type="password" required minlength="5" class="w-full border rounded-xl px-3 py-2 font-bold"></div>
+          </div>
+          <div class="px-5 py-3 bg-slate-50 border-t flex justify-end gap-2">
+            <button type="button" onclick="document.getElementById('waliPwdModal').classList.add('hidden')" class="px-4 py-2 rounded-xl border font-bold">Batal</button>
+            <button id="btnSaveWaliPwd" type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 text-white font-extrabold">Simpan Password</button>
+          </div>
+        </form>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -549,22 +645,274 @@
     };
 
     function switchParentTab(tab) {
-      const target = (tab === 'DAFTAR' || tab === 'BIAYA' || tab === 'STATUS') ? tab : 'PROFILE';
+      const target = (tab === 'DAFTAR' || tab === 'BIAYA' || tab === 'STATUS' || tab === 'WALI') ? tab : 'PROFILE';
       document.getElementById('paneProfile')?.classList.toggle('hidden', target !== 'PROFILE');
       document.getElementById('paneDaftar').classList.toggle('hidden', target !== 'DAFTAR');
       document.getElementById('paneBiaya').classList.toggle('hidden', target !== 'BIAYA');
       document.getElementById('paneStatus').classList.toggle('hidden', target !== 'STATUS');
+      document.getElementById('paneWali')?.classList.toggle('hidden', target !== 'WALI');
 
-      const activeCls = 'py-2.5 px-1.5 rounded-xl bg-emerald-800 text-white shadow flex items-center justify-center gap-1 transition leading-tight';
-      const idleCls = 'py-2.5 px-1.5 rounded-xl text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1 transition leading-tight';
+      const activeCls = 'py-2.5 px-1 rounded-xl bg-emerald-800 text-white shadow flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition leading-tight text-center';
+      const idleCls = 'py-2.5 px-1 rounded-xl text-slate-600 hover:bg-slate-50 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition leading-tight text-center';
       const btnProf = document.getElementById('tabBtnProfile');
       if (btnProf) btnProf.className = target === 'PROFILE' ? activeCls : idleCls;
       document.getElementById('tabBtnDaftar').className = target === 'DAFTAR' ? activeCls : idleCls;
       document.getElementById('tabBtnBiaya').className = target === 'BIAYA' ? activeCls : idleCls;
       document.getElementById('tabBtnStatus').className = target === 'STATUS' ? activeCls : idleCls;
+      const btnWali = document.getElementById('tabBtnWali');
+      if (btnWali) btnWali.className = target === 'WALI' ? activeCls : 'py-2.5 px-1 rounded-xl text-amber-800 bg-amber-50 hover:bg-amber-100 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition leading-tight text-center';
       if (target === 'BIAYA') renderBiayaTabView();
       if (target === 'PROFILE') renderProfileTabView();
+      if (target === 'WALI') renderWaliPortalScreen();
       if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    let waliState = {
+      loggedIn: false,
+      familyWa: '',
+      hasCustomPassword: false,
+      mustChangePassword: false,
+      children: [],
+      announcements: [],
+      selectedChildIdx: 0,
+      childDetailsById: {},
+      subTab: 'BERANDA'
+    };
+
+    function toggleWaliSecretVis() {
+      const inp = document.getElementById('waliSecretInput');
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    async function handleWaliPortalLogin(e) {
+      e.preventDefault();
+      const wa = document.getElementById('waliWaInput').value.trim();
+      const sec = document.getElementById('waliSecretInput').value.trim();
+      const errBox = document.getElementById('waliLoginErr');
+      const btn = document.getElementById('btnWaliLogin');
+      errBox.classList.add('hidden');
+      btn.disabled = true; btn.textContent = 'Memeriksa Data...';
+      try {
+        const res = await callPublicSpmbApi('loginWaliMuridPortal', [wa, sec]);
+        if (!res || !res.success) throw new Error((res && res.error) || 'Login gagal.');
+        waliState.loggedIn = true;
+        waliState.familyWa = res.familyWa || wa;
+        waliState.hasCustomPassword = !!res.hasCustomPassword;
+        waliState.mustChangePassword = !!res.mustChangePassword;
+        waliState.children = res.children || [];
+        waliState.announcements = res.announcements || [];
+        waliState.selectedChildIdx = 0;
+        waliState.childDetailsById = {};
+        if (waliState.children[0] && res.activeChildData) {
+          waliState.childDetailsById[waliState.children[0].ID_Siswa] = res.activeChildData;
+        }
+        renderWaliPortalScreen();
+      } catch (err) {
+        errBox.textContent = err && err.message ? err.message : String(err);
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Masuk ke Portal Wali Murid →';
+      }
+    }
+
+    function logoutWaliPortal() {
+      waliState.loggedIn = false;
+      waliState.children = [];
+      waliState.childDetailsById = {};
+      document.getElementById('waliSecretInput').value = '';
+      renderWaliPortalScreen();
+    }
+
+    function renderWaliPortalScreen() {
+      document.getElementById('waliLoginBox')?.classList.toggle('hidden', waliState.loggedIn);
+      document.getElementById('waliDashBox')?.classList.toggle('hidden', !waliState.loggedIn);
+      if (!waliState.loggedIn) return;
+
+      const sel = document.getElementById('waliChildSelect');
+      const wrap = document.getElementById('waliChildSwitcherWrap');
+      if (sel && wrap) {
+        sel.innerHTML = waliState.children.map((c, idx) => `<option value="${idx}">${escHtml(c.Nama_Lengkap)} (${escHtml(c.Unit_Sekolah)} • ${escHtml(c.Tingkat_Kelas)} ${escHtml(c.Rombel || '')})</option>`).join('');
+        sel.value = String(waliState.selectedChildIdx || 0);
+        wrap.classList.toggle('hidden', waliState.children.length <= 1);
+      }
+
+      const child = waliState.children[waliState.selectedChildIdx] || {};
+      document.getElementById('waliActiveName').textContent = child.Nama_Lengkap || '-';
+      document.getElementById('waliActiveMeta').textContent = `NIS ${child.NIS || '-'} • ${child.Unit_Sekolah || '-'} • ${child.Tingkat_Kelas || '-'} ${child.Rombel || ''}`;
+      document.getElementById('waliPwdHintBanner')?.classList.toggle('hidden', !waliState.mustChangePassword);
+      switchWaliSubTab(waliState.subTab || 'BERANDA');
+    }
+
+    async function onWaliChildChanged() {
+      waliState.selectedChildIdx = Number(document.getElementById('waliChildSelect')?.value || 0);
+      const child = waliState.children[waliState.selectedChildIdx];
+      if (child && !waliState.childDetailsById[child.ID_Siswa]) {
+        try {
+          const d = await callPublicSpmbApi('getWaliChildAcademicAndBilling', [child.ID_Siswa, child.Unit_Sekolah, child.Tingkat_Kelas]);
+          if (d && d.success) waliState.childDetailsById[child.ID_Siswa] = d;
+        } catch (e) {}
+      }
+      renderWaliPortalScreen();
+    }
+
+    function switchWaliSubTab(tab) {
+      waliState.subTab = tab;
+      ['BERANDA', 'TAGIHAN', 'NILAI', 'AKADEMIK'].forEach(t => {
+        document.getElementById('waliSubPane' + t)?.classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('wSubBtn' + t);
+        if (btn) btn.className = t === tab ? 'py-2 rounded-xl bg-emerald-800 text-white' : 'py-2 rounded-xl text-slate-600 hover:bg-slate-50';
+      });
+      renderWaliActiveSubPane();
+    }
+
+    function matchAnnForChild_(ann, child) {
+      const u = String(ann.Unit_Sekolah || 'Semua Unit').trim().toLowerCase();
+      const cUnit = String(child.Unit_Sekolah || '').trim().toLowerCase();
+      if (u && u !== 'semua unit' && u !== cUnit) return false;
+      const k = String(ann.Target_Kelas || 'Semua Kelas').trim().toLowerCase();
+      const cKls = String(child.Tingkat_Kelas || '').trim().toLowerCase();
+      if (k && k !== 'semua kelas' && cKls.indexOf(k) < 0 && k.indexOf(cKls) < 0) return false;
+      const r = String(ann.Target_Rombel || 'Semua Rombel').trim().toLowerCase();
+      const cRom = String(child.Rombel || '').trim().toLowerCase();
+      if (r && r !== 'semua rombel' && cRom !== r) return false;
+      return true;
+    }
+
+    function renderWaliActiveSubPane() {
+      const child = waliState.children[waliState.selectedChildIdx] || {};
+      const detail = waliState.childDetailsById[child.ID_Siswa] || { billing: { summary: {}, invoices: [], payments: [] }, cbt: { exams: [] } };
+      const bil = detail.billing || { summary: {}, invoices: [], payments: [] };
+      const sum = bil.summary || {};
+      const exams = (detail.cbt && detail.cbt.exams) || [];
+
+      const anns = (waliState.announcements || []).filter(a => matchAnnForChild_(a, child));
+      document.getElementById('waliSubPaneBERANDA').innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm cursor-pointer" onclick="switchWaliSubTab('TAGIHAN')">
+            <div class="text-[10px] font-bold text-slate-500">Sisa Tagihan POS</div>
+            <div class="text-sm font-extrabold ${(sum.totalSisa || 0) > 0 ? 'text-rose-700' : 'text-emerald-700'} mt-0.5">${formatRp(sum.totalSisa || 0)}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm cursor-pointer" onclick="switchWaliSubTab('NILAI')">
+            <div class="text-[10px] font-bold text-slate-500">Ujian CBT Tercatat</div>
+            <div class="text-sm font-extrabold text-teal-800 mt-0.5">${exams.length} Paket</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <h4 class="font-extrabold text-sm text-emerald-950">Pengumuman Sekolah &amp; Kelas</h4>
+          ${anns.length ? anns.map(a => `
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">${escHtml(a.Kategori || 'Umum')}</span>
+                <span class="text-[10px] text-slate-400">${escHtml(a.Updated_At || a.Created_At || '')}</span>
+              </div>
+              <div class="font-extrabold text-slate-900">${escHtml(a.Judul)}</div>
+              <div class="text-[11px] text-slate-600 whitespace-pre-line">${escHtml(a.Isi_Pengumuman)}</div>
+              ${a.Lampiran_Url ? `<a href="${escHtml(a.Lampiran_Url)}" target="_blank" class="inline-block text-[11px] font-bold text-emerald-700 underline pt-0.5">Buka Lampiran / Surat &rsaquo;</a>` : ''}
+            </div>
+          `).join('') : `<div class="p-4 text-center text-slate-400">Belum ada pengumuman terbaru untuk kelas ananda.</div>`}
+        </div>
+      `;
+
+      const waKasir = String(bil.waKasir || parentState.linkWaPanitia || '').replace(/\D/g, '');
+      const waConfirmMsg = encodeURIComponent(`Assalamu'alaikum Kasir Al Qalam, saya wali dari ${child.Nama_Lengkap} (NIS: ${child.NIS}, ${child.Unit_Sekolah} ${child.Tingkat_Kelas}) ingin mengonfirmasi pembayaran tagihan POS.`);
+      document.getElementById('waliSubPaneTAGIHAN').innerHTML = `
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-slate-50"><div class="text-[10px] text-slate-500">Total Tagihan</div><div class="font-extrabold">${formatRp(sum.totalNetto || 0)}</div></div>
+            <div class="p-2.5 rounded-xl bg-emerald-50"><div class="text-[10px] text-emerald-700">Sudah Bayar</div><div class="font-extrabold text-emerald-800">${formatRp(sum.totalBayar || 0)}</div></div>
+            <div class="p-2.5 rounded-xl bg-rose-50"><div class="text-[10px] text-rose-700">Sisa Piutang</div><div class="font-extrabold text-rose-700">${formatRp(sum.totalSisa || 0)}</div></div>
+          </div>
+          ${bil.rekeningResmi ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950"><strong>Rekening Resmi:</strong> ${escHtml(bil.rekeningResmi)}</div>` : ''}
+          ${waKasir ? `<a href="https://wa.me/${waKasir}?text=${waConfirmMsg}" target="_blank" class="block w-full py-2.5 rounded-xl bg-emerald-700 text-white text-center font-extrabold">Konfirmasi Pembayaran via WA Kasir</a>` : ''}
+        </div>
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2">
+          <h4 class="font-extrabold text-slate-900">Rincian Tagihan POS</h4>
+          ${(bil.invoices || []).length ? (bil.invoices || []).map(inv => `
+            <div class="p-2.5 rounded-xl border border-slate-100 flex items-center justify-between gap-2">
+              <div><div class="font-bold text-slate-900">${escHtml(inv.Nama_Tagihan || inv.Kategori_Biaya)}</div><div class="text-[10px] text-slate-500">TA ${escHtml(inv.Tahun_Ajaran)} &bull; ${escHtml(inv.Label_Periode || '-')}</div></div>
+              <div class="text-right"><div class="font-extrabold ${inv.Sisa_Piutang > 0 ? 'text-rose-700' : 'text-emerald-700'}">${inv.Sisa_Piutang > 0 ? ('Sisa ' + formatRp(inv.Sisa_Piutang)) : 'LUNAS'}</div><div class="text-[10px] text-slate-400">Netto ${formatRp(inv.Nominal_Netto)}</div></div>
+            </div>
+          `).join('') : `<div class="p-4 text-center text-slate-400">Belum ada tagihan tercatat.</div>`}
+        </div>
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2">
+          <h4 class="font-extrabold text-slate-900">Riwayat Pembayaran Terbaru</h4>
+          ${(bil.payments || []).length ? (bil.payments || []).map(p => `
+            <div class="p-2.5 rounded-xl bg-emerald-50/50 border border-emerald-100 flex items-center justify-between gap-2">
+              <div><div class="font-bold text-emerald-950">${escHtml(p.No_Kwitansi || '-')}</div><div class="text-[10px] text-slate-600">${escHtml(p.Tanggal_Bayar)} &bull; ${escHtml(p.Metode_Bayar)}</div></div>
+              <div class="font-extrabold text-emerald-800">${formatRp(p.Total_Bayar)}</div>
+            </div>
+          `).join('') : `<div class="p-4 text-center text-slate-400">Belum ada riwayat pembayaran.</div>`}
+        </div>
+      `;
+
+      document.getElementById('waliSubPaneNILAI').innerHTML = `
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <h4 class="font-extrabold text-slate-900">Hasil Ujian CBT Ananda</h4>
+          ${exams.length ? exams.map(ex => `
+            <div class="p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-slate-900">${escHtml(ex.Judul_Ujian)}</div>
+                <div class="text-[10.5px] text-slate-500">${escHtml(ex.Jenis_Ujian)} &bull; ${escHtml(ex.Mapel)} &bull; Status: <strong>${escHtml(ex.Status_Sesi)}</strong></div>
+              </div>
+              <div class="text-right shrink-0">
+                ${ex.Nilai_Akhir !== null ? `<div class="text-base font-extrabold ${ex.Nilai_Akhir >= ex.KKM ? 'text-emerald-700' : 'text-rose-700'}">${ex.Nilai_Akhir}</div><div class="text-[10px] text-slate-400">KKM ${ex.KKM}</div>` : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">${escHtml(ex.Status_Sesi)}</span>`}
+              </div>
+            </div>
+          `).join('') : `<div class="p-4 text-center text-slate-400">Belum ada jadwal atau hasil ujian CBT untuk kelas anak.</div>`}
+        </div>
+      `;
+
+      document.getElementById('waliSubPaneAKADEMIK').innerHTML = `
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2">
+          <h4 class="font-extrabold text-slate-900">Biodata Resmi &amp; Capaian Tahfidz</h4>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div><span class="text-slate-500">NIS / NISN:</span> <strong>${escHtml(child.NIS || '-')} / ${escHtml(child.NISN || '-')}</strong></div>
+            <div><span class="text-slate-500">Kelas:</span> <strong>${escHtml(child.Tingkat_Kelas)} ${escHtml(child.Rombel || '')}</strong></div>
+            <div><span class="text-slate-500">Ayah / Ibu:</span> <strong>${escHtml(child.Nama_Ayah || '-')} / ${escHtml(child.Nama_Ibu || '-')}</strong></div>
+            <div><span class="text-slate-500">Capaian Tahfidz:</span> <strong class="text-emerald-800">${escHtml(child.Capaian_Tahfidz || 'Belum diisi')}</strong></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-white rounded-2xl p-4 border border-dashed border-emerald-300 space-y-1">
+            <div class="text-[10px] font-extrabold uppercase text-emerald-700">Segera Terhubung</div>
+            <div class="font-extrabold text-slate-900">Kehadiran &amp; Presensi Harian</div>
+            <p class="text-[11px] text-slate-500">Rekap hadir/sakit/izin harian dan pengajuan izin sakit anak langsung dari HP.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-dashed border-amber-300 space-y-1">
+            <div class="text-[10px] font-extrabold uppercase text-amber-700">Segera Terhubung</div>
+            <div class="font-extrabold text-slate-900">e-Raport Digital Al Qalam</div>
+            <p class="text-[11px] text-slate-500">Lihat nilai rapor semesteran, catatan wali kelas, dan unduh PDF rapor resmi.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function openWaliChangePwdModal() {
+      document.getElementById('wPwdOld').value = '';
+      document.getElementById('wPwdNew').value = '';
+      document.getElementById('wPwdNew2').value = '';
+      document.getElementById('waliPwdModal')?.classList.remove('hidden');
+    }
+
+    async function submitWaliChangePwd(e) {
+      e.preventDefault();
+      const oldS = document.getElementById('wPwdOld').value.trim();
+      const np = document.getElementById('wPwdNew').value.trim();
+      const np2 = document.getElementById('wPwdNew2').value.trim();
+      if (np !== np2) { alert('Konfirmasi password baru tidak sama.'); return; }
+      const btn = document.getElementById('btnSaveWaliPwd');
+      btn.disabled = true;
+      try {
+        const res = await callPublicSpmbApi('changeWaliMuridPasswordPortal', [waliState.familyWa, oldS, np]);
+        if (!res || !res.success) throw new Error((res && res.error) || 'Gagal mengganti password.');
+        waliState.hasCustomPassword = true;
+        waliState.mustChangePassword = false;
+        document.getElementById('waliPwdModal').classList.add('hidden');
+        renderWaliPortalScreen();
+        alert('Password Portal Wali Murid berhasil diperbarui.');
+      } catch (err) {
+        alert(err && err.message ? err.message : String(err));
+      } finally { btn.disabled = false; }
     }
 
     function openProfileLightbox(idx) {
