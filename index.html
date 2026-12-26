@@ -494,9 +494,13 @@
               <button type="button" onclick="logoutWaliPortal()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10px]">Keluar</button>
             </div>
           </div>
-          <div id="waliChildSwitcherWrap" class="hidden pt-1 border-t border-slate-100">
-            <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Pilih Putra / Putri Anda</label>
-            <select id="waliChildSelect" onchange="onWaliChildChanged()" class="w-full border border-emerald-300 rounded-xl px-3 py-2 bg-emerald-50/70 font-extrabold text-emerald-950"></select>
+          <div id="waliChildSwitcherWrap" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-extrabold text-emerald-800 uppercase">Putra / Putri Terdaftar (<span id="waliChildCountLbl">1</span> Anak)</span>
+              <span class="text-slate-400">Ketuk nama anak</span>
+            </div>
+            <div id="waliChildPills" class="flex flex-wrap gap-1.5"></div>
+            <select id="waliChildSelect" onchange="onWaliChildChanged()" class="hidden"></select>
           </div>
         </div>
 
@@ -768,7 +772,13 @@
         waliState.selectedChildIdx = 0;
         waliState.childDetailsById = {};
         waliState.loadingChildIds = {};
+        if (res.initialChildDetail && res.initialChildDetail.success && waliState.children[0]) {
+          waliState.childDetailsById[waliState.children[0].ID_Siswa] = res.initialChildDetail;
+        }
         renderWaliPortalScreen();
+        if (waliState.children.length > 1) {
+          waliState.children.slice(1, 4).forEach(c => fetchWaliChildDetail_(c, true));
+        }
       } catch (err) {
         errBox.textContent = err && err.message ? err.message : String(err);
         errBox.classList.remove('hidden');
@@ -828,11 +838,21 @@
       if (!showDash) return;
 
       const sel = document.getElementById('waliChildSelect');
+      const pills = document.getElementById('waliChildPills');
+      const countLbl = document.getElementById('waliChildCountLbl');
       const wrap = document.getElementById('waliChildSwitcherWrap');
+      const activeIdx = Number(waliState.selectedChildIdx || 0);
+      if (countLbl) countLbl.textContent = String(waliState.children.length);
       if (sel && wrap) {
         sel.innerHTML = waliState.children.map((c, idx) => `<option value="${idx}">${escHtml(c.Nama_Lengkap)} (${escHtml(c.Unit_Sekolah)} • ${escHtml(c.Tingkat_Kelas)} ${escHtml(c.Rombel || '')})</option>`).join('');
-        sel.value = String(waliState.selectedChildIdx || 0);
+        sel.value = String(activeIdx);
         wrap.classList.toggle('hidden', waliState.children.length <= 1);
+      }
+      if (pills) {
+        pills.innerHTML = waliState.children.map((c, idx) => {
+          const isAct = idx === activeIdx;
+          return `<button type="button" onclick="selectWaliChildIdx(${idx})" class="px-2.5 py-1.5 rounded-xl text-[10.5px] font-extrabold border transition ${isAct ? 'bg-emerald-800 text-white border-emerald-800 shadow-sm' : 'bg-emerald-50/70 text-emerald-950 border-emerald-200 hover:bg-emerald-100'}">${idx + 1}. ${escHtml(c.Nama_Lengkap)} <span class="opacity-80 font-semibold">(${escHtml(c.Tingkat_Kelas || c.Unit_Sekolah || '')})</span></button>`;
+        }).join('');
       }
 
       const child = waliState.children[waliState.selectedChildIdx] || {};
@@ -840,6 +860,11 @@
       document.getElementById('waliActiveMeta').textContent = `NIS ${child.NIS || '-'} • ${child.Unit_Sekolah || '-'} • ${child.Tingkat_Kelas || '-'} ${child.Rombel || ''}`;
       switchWaliSubTab(waliState.subTab || 'BERANDA');
       ensureWaliActiveChildLoaded();
+    }
+
+    function selectWaliChildIdx(idx) {
+      waliState.selectedChildIdx = Number(idx || 0);
+      renderWaliPortalScreen();
     }
 
     function onWaliChildChanged() {
