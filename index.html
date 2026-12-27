@@ -490,6 +490,7 @@
               <div id="waliActiveMeta" class="text-[11px] text-slate-500">-</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="btnWaliSyncNow" onclick="refreshWaliPortalNow(false)" title="Sinkronkan Data Terbaru" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-[10px]">Sync</button>
               <button type="button" onclick="openWaliChangePwdModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-[10px]">Ganti Password</button>
               <button type="button" onclick="logoutWaliPortal()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10px]">Keluar</button>
             </div>
@@ -728,9 +729,21 @@
       if (btnWali) btnWali.className = target === 'WALI' ? activeCls : 'py-2.5 px-1 rounded-xl text-amber-800 bg-amber-50 hover:bg-amber-100 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 transition leading-tight text-center';
       if (target === 'BIAYA') renderBiayaTabView();
       if (target === 'PROFILE') renderProfileTabView();
-      if (target === 'WALI') renderWaliPortalScreen();
+      if (target === 'WALI') {
+        renderWaliPortalScreen();
+        if (waliState.loggedIn && !waliState.mustChangePassword && (Date.now() - lastWaliSyncAt > 8000)) {
+          refreshWaliPortalNow(true);
+        }
+      } else if (Date.now() - lastPublicSyncAt > 8000) {
+        loadPublicConfig(true);
+      }
       updateParentHeaderMode();
     }
+
+    let lastPublicSyncAt = 0;
+    let publicSyncInFlight = false;
+    let lastWaliSyncAt = 0;
+    let waliSyncInFlight = false;
 
     let waliState = {
       loggedIn: false,
@@ -775,6 +788,7 @@
         if (res.initialChildDetail && res.initialChildDetail.success && waliState.children[0]) {
           waliState.childDetailsById[waliState.children[0].ID_Siswa] = res.initialChildDetail;
         }
+        lastWaliSyncAt = Date.now();
         renderWaliPortalScreen();
         if (waliState.children.length > 1) {
           waliState.children.slice(1, 4).forEach(c => fetchWaliChildDetail_(c, true));
@@ -784,6 +798,34 @@
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false; btn.textContent = 'Masuk ke Portal Wali Murid →';
+      }
+    }
+
+    async function refreshWaliPortalNow(silentBg) {
+      if (!waliState.loggedIn || waliState.mustChangePassword || !waliState.familyWa || !waliState.lastLoginSecret || waliSyncInFlight) return;
+      waliSyncInFlight = true;
+      const btn = document.getElementById('btnWaliSyncNow');
+      if (btn && !silentBg) { btn.disabled = true; btn.textContent = 'Sync...'; }
+      try {
+        const prevChildId = (waliState.children[waliState.selectedChildIdx] || {}).ID_Siswa || '';
+        const res = await callPublicSpmbApi('loginWaliMuridPortal', [waliState.familyWa, waliState.lastLoginSecret]);
+        if (res && res.success) {
+          waliState.children = res.children || [];
+          waliState.announcements = res.announcements || [];
+          const newIdx = prevChildId ? waliState.children.findIndex(c => c.ID_Siswa === prevChildId) : 0;
+          waliState.selectedChildIdx = newIdx >= 0 ? newIdx : 0;
+          waliState.childDetailsById = {};
+          const activeChild = waliState.children[waliState.selectedChildIdx];
+          if (newIdx <= 0 && res.initialChildDetail && res.initialChildDetail.success && activeChild) {
+            waliState.childDetailsById[activeChild.ID_Siswa] = res.initialChildDetail;
+          }
+          lastWaliSyncAt = Date.now();
+          renderWaliPortalScreen();
+        }
+      } catch (e) {
+      } finally {
+        waliSyncInFlight = false;
+        if (btn && !silentBg) { btn.disabled = false; btn.textContent = 'Sync'; }
       }
     }
 
@@ -1376,24 +1418,29 @@
       renderProfileTabView();
     }
 
-    async function loadPublicConfig() {
+    async function loadPublicConfig(silentBg) {
+      if (publicSyncInFlight) return;
+      publicSyncInFlight = true;
       const ind = document.getElementById('publicLoadIndicator');
-      let hydrated = false;
-      try {
-        const cachedRaw = localStorage.getItem(STORAGE_SPMB_PUBLIC_CFG);
-        if (cachedRaw) {
-          const cachedObj = JSON.parse(cachedRaw);
-          if (cachedObj && Array.isArray(cachedObj.units) && cachedObj.units.length) {
-            applyPublicConfigToUi(cachedObj);
-            hydrated = true;
+      let hydrated = !!silentBg;
+      if (!silentBg) {
+        try {
+          const cachedRaw = localStorage.getItem(STORAGE_SPMB_PUBLIC_CFG);
+          if (cachedRaw) {
+            const cachedObj = JSON.parse(cachedRaw);
+            if (cachedObj && Array.isArray(cachedObj.units) && cachedObj.units.length) {
+              applyPublicConfigToUi(cachedObj);
+              hydrated = true;
+            }
           }
-        }
-      } catch (eCache) {}
+        } catch (eCache) {}
+      }
 
       if (!hydrated && ind) ind.classList.remove('hidden');
 
       try {
         const res = await callPublicSpmbApi('getPublicSpmbConfig', []);
+        lastPublicSyncAt = Date.now();
         document.getElementById('apiConfigCard')?.classList.add('hidden');
         applyPublicConfigToUi(res);
         try { localStorage.setItem(STORAGE_SPMB_PUBLIC_CFG, JSON.stringify(res)); } catch (eSave) {}
@@ -1405,6 +1452,7 @@
           renderBiayaTabView();
         }
       } finally {
+        publicSyncInFlight = false;
         if (ind) ind.classList.add('hidden');
       }
     }
@@ -2313,10 +2361,21 @@
       document.getElementById('btnInstallPwa')?.classList.add('hidden');
     }
 
+    function triggerForegroundSyncParent_() {
+      if (document.hidden || !navigator.onLine) return;
+      if (activeParentTab === 'WALI' && waliState.loggedIn && !waliState.mustChangePassword) {
+        if (Date.now() - lastWaliSyncAt > 8000) refreshWaliPortalNow(true);
+      } else if (Date.now() - lastPublicSyncAt > 8000) {
+        loadPublicConfig(true);
+      }
+    }
+    document.addEventListener('visibilitychange', triggerForegroundSyncParent_);
+    window.addEventListener('focus', triggerForegroundSyncParent_);
+
     window.addEventListener('DOMContentLoaded', () => {
       if (typeof lucide !== 'undefined') lucide.createIcons();
       switchParentTab('PROFILE');
-      loadPublicConfig();
+      loadPublicConfig(false);
     });
   </script>
 </body>
