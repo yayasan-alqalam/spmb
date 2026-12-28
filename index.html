@@ -2361,16 +2361,28 @@
       document.getElementById('btnInstallPwa')?.classList.add('hidden');
     }
 
-    function triggerForegroundSyncParent_() {
+    function triggerForegroundSyncParent_(forceNow) {
       if (document.hidden || !navigator.onLine) return;
+      const cooldown = forceNow ? 1200 : 2500;
       if (activeParentTab === 'WALI' && waliState.loggedIn && !waliState.mustChangePassword) {
-        if (Date.now() - lastWaliSyncAt > 8000) refreshWaliPortalNow(true);
-      } else if (Date.now() - lastPublicSyncAt > 8000) {
+        if (Date.now() - lastWaliSyncAt > cooldown) refreshWaliPortalNow(true);
+      } else if (Date.now() - lastPublicSyncAt > cooldown) {
         loadPublicConfig(true);
       }
     }
-    document.addEventListener('visibilitychange', triggerForegroundSyncParent_);
-    window.addEventListener('focus', triggerForegroundSyncParent_);
+    document.addEventListener('visibilitychange', () => triggerForegroundSyncParent_(false));
+    window.addEventListener('focus', () => triggerForegroundSyncParent_(false));
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        if (!window.__alqalamSyncBc) window.__alqalamSyncBc = new BroadcastChannel('alqalam_erp_sync_v1');
+        window.__alqalamSyncBc.addEventListener('message', ev => {
+          const d = ev && ev.data;
+          if (d && d.type === 'alqalam-module-mutated') {
+            setTimeout(() => triggerForegroundSyncParent_(true), 300);
+          }
+        });
+      }
+    } catch (e) {}
 
     window.addEventListener('DOMContentLoaded', () => {
       if (typeof lucide !== 'undefined') lucide.createIcons();
